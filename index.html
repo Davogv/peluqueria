@@ -1,0 +1,3766 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Hugo's — Barbería & Peluquería | Sistema de Gestión</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --bg-elev: #12141b;
+      --surface: #171a23;
+      --surface-2: #1f2330;
+      --surface-3: #282d3d;
+      --gold: #d4af37;
+      --gold-light: #f2d572;
+      --gold-dark: #9c791b;
+      --gold-soft: rgba(212, 175, 55, 0.14);
+      --border: rgba(212, 175, 55, 0.22);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --text: #f4f5f7;
+      --text-soft: #c5cad3;
+      --muted: #8b93a5;
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.15);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.16);
+      --info: #38bdf8;
+      --info-soft: rgba(56, 189, 248, 0.15);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --font-display: 'Cinzel', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+
+    input, select, textarea {
+      background: var(--bg-elev);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      color: var(--text);
+      width: 100%;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--gold-dark); }
+
+    /* ================= SPLASH / LOGIN SCREEN ================= */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(212, 175, 55, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(212, 175, 55, 0.09), transparent 45%),
+        linear-gradient(160deg, #08090c 0%, #12151e 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    #splash-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-card {
+      width: 100%;
+      max-width: 430px;
+      background: rgba(23, 26, 35, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 34px 28px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      position: relative;
+      overflow: hidden;
+    }
+    .splash-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-light), var(--gold-dark));
+    }
+    .splash-logo-wrap {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      padding: 4px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold-dark));
+      box-shadow: 0 10px 28px rgba(212, 175, 55, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .splash-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      background: #0d0f14;
+    }
+    .splash-title {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      letter-spacing: 2px;
+      color: var(--gold-light);
+      margin-bottom: 4px;
+    }
+    .splash-subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+    }
+    .splash-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .splash-stat {
+      background: var(--bg-elev);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .splash-stat small { display: block; color: var(--muted); font-size: 0.75rem; }
+    .splash-stat strong { display: block; color: var(--gold-light); font-size: 1.15rem; margin-top: 2px; }
+    .splash-pin-wrap { margin-bottom: 16px; text-align: left; }
+    .splash-pin-wrap label { display: block; font-size: 0.82rem; color: var(--text-soft); margin-bottom: 6px; }
+    .splash-error { color: var(--danger); font-size: 0.85rem; margin-top: 6px; min-height: 20px; }
+
+    /* ================= LAYOUT ================= */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 248px 1fr;
+      grid-template-rows: auto 1fr;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .topbar {
+      grid-column: 1 / -1;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(18, 20, 27, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand-logo-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #0d0f14;
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.25);
+    }
+    .brand-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .brand-text h1 {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      letter-spacing: 1.5px;
+      color: var(--gold-light);
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-text span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.8px;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .topbar-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+    }
+    .topbar-pill strong { color: var(--gold-light); }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--bg-elev);
+      border-right: 1px solid var(--border-subtle);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: sticky;
+      top: 66px;
+      height: calc(100vh - 66px);
+      overflow-y: auto;
+    }
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      color: var(--text-soft);
+      font-weight: 600;
+      font-size: 0.94rem;
+      text-align: left;
+      border: 1px solid transparent;
+    }
+    .nav-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .nav-btn:hover {
+      background: var(--surface);
+      color: var(--text);
+    }
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(212, 175, 55, 0.06));
+      border-color: var(--border);
+      color: var(--gold-light);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+    .nav-badge {
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 99px;
+    }
+    .nav-badge.gold {
+      background: var(--gold);
+      color: #111;
+    }
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Main Content */
+    .main {
+      padding: 20px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding-bottom: 92px;
+    }
+    .view { display: none; animation: fadeIn 0.18s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .view-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .view-title {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      color: var(--gold-light);
+      letter-spacing: 0.8px;
+    }
+    .view-subtitle {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-top: 2px;
+    }
+
+    /* ================= BUTTONS & CONTROLS ================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .btn-lg {
+      padding: 15px 22px;
+      font-size: 1.02rem;
+      border-radius: 14px;
+    }
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 0.83rem;
+      border-radius: 9px;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #111318;
+      box-shadow: 0 6px 18px rgba(212, 175, 55, 0.25);
+    }
+    .btn-gold:hover { filter: brightness(1.06); }
+    .btn-dark {
+      background: var(--surface-2);
+      border-color: var(--border-subtle);
+      color: var(--text);
+    }
+    .btn-dark:hover { background: var(--surface-3); border-color: var(--border); }
+    .btn-outline-gold {
+      background: var(--gold-soft);
+      border-color: var(--border);
+      color: var(--gold-light);
+    }
+    .btn-outline-gold:hover { background: rgba(212, 175, 55, 0.24); }
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
+    .btn-success {
+      background: var(--success-soft);
+      border-color: rgba(34, 197, 94, 0.35);
+      color: #86efac;
+    }
+
+    /* ================= CARDS & GRIDS ================= */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22);
+    }
+    .card-gold {
+      border-color: var(--border);
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.05), var(--surface));
+    }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card.accent { border-color: var(--border); }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-size: 1.5rem; font-weight: 800; margin-top: 4px; color: var(--text); }
+    .kpi-value.gold { color: var(--gold-light); }
+    .kpi-value.green { color: #4ade80; }
+    .kpi-value.red { color: #f87171; }
+    .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+
+    /* ================= POS / COBRO RÁPIDO ================= */
+    .pos-layout {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .tabs-bar {
+      display: inline-flex;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .tab-pill {
+      padding: 9px 15px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .tab-pill.active {
+      background: var(--gold);
+      color: #111;
+    }
+
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .pos-item-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 14px 12px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 98px;
+      position: relative;
+    }
+    .pos-item-btn:hover {
+      border-color: var(--gold);
+      background: var(--surface-3);
+      transform: translateY(-1px);
+    }
+    .pos-item-name {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--text);
+      line-height: 1.25;
+    }
+    .pos-item-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .pos-item-price {
+      font-weight: 800;
+      color: var(--gold-light);
+      font-size: 1.02rem;
+    }
+
+    .barber-chips, .pay-chips {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+      gap: 8px;
+    }
+    .select-chip {
+      padding: 12px 10px;
+      border-radius: 11px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-subtle);
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--text-soft);
+      text-align: center;
+    }
+    .select-chip:hover { border-color: var(--gold-dark); }
+    .select-chip.active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--gold-light);
+      box-shadow: inset 0 0 0 1px var(--gold);
+    }
+
+    .cart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+      margin: 10px 0;
+    }
+    .cart-row {
+      background: var(--bg-elev);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      gap: 8px;
+      align-items: center;
+    }
+    .cart-row-title { font-weight: 700; font-size: 0.9rem; }
+    .cart-row-sub { font-size: 0.75rem; color: var(--muted); }
+    .qty-ctrl {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-2);
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+    .qty-ctrl button {
+      width: 28px;
+      height: 30px;
+      font-weight: 800;
+      color: var(--gold-light);
+    }
+    .qty-ctrl span {
+      min-width: 24px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+    .price-inline-input {
+      width: 86px;
+      padding: 6px 8px;
+      text-align: right;
+      font-weight: 700;
+      color: var(--gold-light);
+    }
+
+    .totals-box {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin: 12px 0;
+    }
+    .total-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      color: var(--text-soft);
+      margin-bottom: 5px;
+    }
+    .total-line.grand {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--gold-light);
+      border-top: 1px dashed var(--border);
+      padding-top: 8px;
+      margin-top: 6px;
+      margin-bottom: 0;
+    }
+
+    /* Client badge banner */
+    .client-banner {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(212, 175, 55, 0.08);
+      border: 1px solid var(--border);
+      font-size: 0.83rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* ================= TABLES ================= */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+      font-size: 0.89rem;
+    }
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    th {
+      background: var(--bg-elev);
+      color: var(--gold-light);
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    /* ================= BADGES & TAGS ================= */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .badge-gold { background: var(--gold-soft); color: var(--gold-light); border: 1px solid var(--border); }
+    .badge-green { background: var(--success-soft); color: #86efac; }
+    .badge-red { background: var(--danger-soft); color: #fca5a5; }
+    .badge-amber { background: var(--warning-soft); color: #fcd34d; }
+    .badge-blue { background: var(--info-soft); color: #7dd3fc; }
+    .badge-gray { background: var(--surface-3); color: var(--text-soft); }
+
+    /* ================= FORMS & MODALS ================= */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      margin-bottom: 5px;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(5, 6, 9, 0.78);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.15s ease;
+    }
+    .modal-box.wide { max-width: 820px; }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .modal-header h3 {
+      font-family: var(--font-display);
+      color: var(--gold-light);
+      font-size: 1.2rem;
+    }
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      color: var(--text-soft);
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    /* ================= TOAST ================= */
+    #toast-container {
+      position: fixed;
+      top: 76px;
+      right: 18px;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--surface-2);
+      border: 1px solid var(--gold);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      font-weight: 600;
+      font-size: 0.9rem;
+      animation: fadeIn 0.18s ease;
+      max-width: 340px;
+    }
+    .toast.success { border-color: var(--success); }
+    .toast.error { border-color: var(--danger); }
+
+    /* ================= MOBILE NAV ================= */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(18, 20, 27, 0.98);
+      border-top: 1px solid var(--border);
+      padding: 6px 4px;
+      justify-content: space-around;
+      gap: 2px;
+    }
+    .mobile-nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+      position: relative;
+    }
+    .mobile-nav-btn.active {
+      color: var(--gold-light);
+      background: var(--gold-soft);
+    }
+    .mobile-nav-btn span.ico { font-size: 1.15rem; }
+
+    /* ================= CARDS LISTS (CITAS / CLIENTES) ================= */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 12px;
+    }
+    .loyalty-bar {
+      height: 8px;
+      background: var(--bg-elev);
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      margin-top: 6px;
+    }
+    .loyalty-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-light));
+      transition: width 0.25s ease;
+    }
+
+    /* ================= PRINT REPORT ================= */
+    #print-area { display: none; }
+    @media print {
+      body { background: #fff !important; color: #111 !important; }
+      .app-shell, #splash-screen, .modal-backdrop, #toast-container { display: none !important; }
+      #print-area {
+        display: block !important;
+        padding: 20px;
+        color: #111;
+        font-family: Arial, sans-serif;
+      }
+      #print-area table { min-width: 100%; border-collapse: collapse; margin-top: 10px; }
+      #print-area th, #print-area td { border: 1px solid #ccc; padding: 6px 8px; color: #111; background: #fff; }
+      #print-area .print-header { display: flex; align-items: center; gap: 14px; border-bottom: 2px solid #222; padding-bottom: 12px; margin-bottom: 14px; }
+      #print-area .print-logo { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid #222; }
+    }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 1024px) {
+      .pos-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 820px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .mobile-nav { display: flex; }
+      .main { padding: 14px 12px 92px; }
+      .topbar-pill.hide-sm { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= PANTALLA DE CARGA / LOGIN ================= -->
+  <div id="splash-screen">
+    <div class="splash-card">
+      <div class="splash-logo-wrap">
+        <img class="brand-logo-img" alt="Logo Hugo's" />
+      </div>
+      <h2 class="splash-title" id="splash-biz-name">HUGO'S</h2>
+      <p class="splash-subtitle" id="splash-biz-sub">Barbería &amp; Peluquería</p>
+
+      <div class="splash-stats">
+        <div class="splash-stat">
+          <small>Ingresos Hoy</small>
+          <strong id="splash-today-total">Bs. 0.00</strong>
+        </div>
+        <div class="splash-stat">
+          <small>Servicios Hoy</small>
+          <strong id="splash-today-count">0</strong>
+        </div>
+      </div>
+
+      <div class="splash-pin-wrap" id="splash-pin-wrap" style="display:none;">
+        <label for="splash-pin-input">PIN de acceso</label>
+        <input type="password" id="splash-pin-input" placeholder="Ingresa tu PIN..." inputmode="numeric" />
+        <div class="splash-error" id="splash-pin-error"></div>
+      </div>
+
+      <button class="btn btn-gold btn-lg" style="width:100%;" id="btn-enter-app">
+        ✂️ Entrar al Sistema
+      </button>
+      <p style="margin-top:12px; font-size:0.78rem; color:var(--muted);" id="splash-date-label"></p>
+    </div>
+  </div>
+
+  <!-- ================= CONTENEDOR PRINCIPAL ================= -->
+  <div class="app-shell">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo-box">
+          <img class="brand-logo-img" alt="Logo" />
+        </div>
+        <div class="brand-text">
+          <h1 id="hdr-biz-name">HUGO'S</h1>
+          <span id="hdr-biz-sub">Barbería &amp; Peluquería</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="topbar-pill hide-sm">
+          <span>Hoy:</span>
+          <strong id="hdr-today-income">Bs. 0.00</strong>
+          <span style="color:var(--muted);">|</span>
+          <span id="hdr-today-count">0 cobros</span>
+        </div>
+        <button class="btn btn-outline-gold btn-sm" onclick="navigate('caja')">
+          💰 Caja
+        </button>
+        <button class="btn btn-dark btn-sm" onclick="lockScreen()" title="Pantalla de bienvenida / bloqueo">
+          🔒
+        </button>
+      </div>
+    </header>
+
+    <!-- Sidebar Desktop -->
+    <aside class="sidebar">
+      <button class="nav-btn active" data-view="pos" onclick="navigate('pos')">
+        <span class="nav-btn-left">⚡ Cobro Rápido</span>
+      </button>
+      <button class="nav-btn" data-view="caja" onclick="navigate('caja')">
+        <span class="nav-btn-left">💵 Caja y Finanzas</span>
+      </button>
+      <button class="nav-btn" data-view="citas" onclick="navigate('citas')">
+        <span class="nav-btn-left">📅 Agenda / Citas</span>
+        <span class="nav-badge gold" id="badge-citas" style="display:none;">0</span>
+      </button>
+      <button class="nav-btn" data-view="clientes" onclick="navigate('clientes')">
+        <span class="nav-btn-left">👤 Clientes</span>
+      </button>
+      <button class="nav-btn" data-view="comisiones" onclick="navigate('comisiones')">
+        <span class="nav-btn-left">💈 Barberos y Comisiones</span>
+      </button>
+      <button class="nav-btn" data-view="catalogo" onclick="navigate('catalogo')">
+        <span class="nav-btn-left">📋 Catálogo</span>
+      </button>
+      <button class="nav-btn" data-view="inventario" onclick="navigate('inventario')">
+        <span class="nav-btn-left">📦 Inventario</span>
+        <span class="nav-badge" id="badge-stock" style="display:none;">0</span>
+      </button>
+      <button class="nav-btn" data-view="ajustes" onclick="navigate('ajustes')">
+        <span class="nav-btn-left">⚙️ Respaldo y Ajustes</span>
+      </button>
+
+      <div class="sidebar-footer">
+        <div>💾 Guardado automático local</div>
+        <button class="btn btn-dark btn-sm" onclick="exportJSON()" style="width:100%;">
+          ⬇️ Respaldo JSON rápido
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main">
+
+      <!-- ============ VISTA 1: COBRO RÁPIDO ============ -->
+      <section class="view active" id="view-pos">
+        <div class="view-header">
+          <div>
+            <h2 class="view-title">Cobro Rápido</h2>
+            <p class="view-subtitle">Registra cortes, servicios y productos en segundos — cliente opcional</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-dark btn-sm" onclick="openCustomItemModal()">➕ Servicio / Ítem libre</button>
+            <button class="btn btn-outline-gold btn-sm" onclick="openExpenseModal()">➖ Registrar gasto rápido</button>
+          </div>
+        </div>
+
+        <!-- Resumen rápido del día -->
+        <div class="kpi-grid">
+          <div class="kpi-card accent">
+            <div class="kpi-label">Ingresos Hoy</div>
+            <div class="kpi-value gold" id="pos-kpi-income">Bs. 0.00</div>
+            <div class="kpi-sub" id="pos-kpi-tickets">0 atenciones hoy</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Efectivo Hoy (Ventas)</div>
+            <div class="kpi-value green" id="pos-kpi-cash">Bs. 0.00</div>
+            <div class="kpi-sub">QR / Tarjeta: <span id="pos-kpi-digital">Bs. 0.00</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Gastos Hoy</div>
+            <div class="kpi-value red" id="pos-kpi-expenses">Bs. 0.00</div>
+            <div class="kpi-sub">Neto día: <strong id="pos-kpi-net">Bs. 0.00</strong></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Ticket Promedio</div>
+            <div class="kpi-value" id="pos-kpi-avg">Bs. 0.00</div>
+            <div class="kpi-sub">Citas pendientes hoy: <strong id="pos-kpi-appts">0</strong></div>
+          </div>
+        </div>
+
+        <div class="pos-layout">
+          <!-- Izquierda: Selector rápido -->
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <div class="card">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                <div class="tabs-bar">
+                  <button class="tab-pill active" id="tab-pos-services" onclick="setPosTab('service')">✂️ Servicios</button>
+                  <button class="tab-pill" id="tab-pos-products" onclick="setPosTab('product')">🧴 Productos</button>
+                </div>
+                <input type="text" id="pos-search" placeholder="🔍 Buscar servicio o producto..." style="max-width:240px;" oninput="renderPosCatalog()" />
+              </div>
+
+              <div class="catalog-grid" id="pos-catalog-grid"></div>
+            </div>
+
+            <!-- Últimos cobros de hoy -->
+            <div class="card">
+              <div class="card-title">
+                <span>🕒 Últimos registros de hoy</span>
+                <button class="btn btn-dark btn-sm" onclick="navigate('caja')">Ver todo en Caja →</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Hora</th>
+                      <th>Detalle</th>
+                      <th>Barbero</th>
+                      <th>Cliente</th>
+                      <th>Pago</th>
+                      <th>Total</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="pos-today-list"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Derecha: Ticket / Cuenta actual -->
+          <div class="card card-gold" style="position:sticky; top:82px;">
+            <div class="card-title">
+              <span>🧾 Cuenta Actual</span>
+              <button class="btn btn-dark btn-sm" onclick="clearCart()">Limpiar</button>
+            </div>
+
+            <div id="pos-appt-notice" class="badge badge-gold" style="display:none; margin-bottom:10px; width:100%; justify-content:space-between; padding:8px 12px;">
+              <span id="pos-appt-notice-text">📅 Cobrando cita programada</span>
+              <button onclick="unlinkPosAppt()" style="color:var(--gold-light); font-weight:800;">✕</button>
+            </div>
+
+            <!-- 1. Barbero -->
+            <div style="margin-bottom:12px;">
+              <label style="display:block; font-size:0.8rem; color:var(--text-soft); font-weight:700; margin-bottom:6px;">
+                1. Barbero / Estilista que atiende
+              </label>
+              <div class="barber-chips" id="pos-barber-chips"></div>
+            </div>
+
+            <!-- 2. Cliente OPCIONAL -->
+            <div style="margin-bottom:12px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                <label style="font-size:0.8rem; color:var(--text-soft); font-weight:700;">
+                  2. Cliente <span class="badge badge-gray">OPCIONAL</span>
+                </label>
+                <button class="btn btn-dark btn-sm" style="padding:4px 9px; font-size:0.76rem;" onclick="openQuickClientModal()">+ Guardar nuevo</button>
+              </div>
+              <select id="pos-client-select" onchange="onPosClientChange()">
+                <option value="">🚶 Cliente casual / anónimo (sin ficha)</option>
+              </select>
+              <div id="pos-client-info"></div>
+            </div>
+
+            <!-- 3. Ítems seleccionados -->
+            <div>
+              <label style="display:block; font-size:0.8rem; color:var(--text-soft); font-weight:700;">
+                3. Servicios y Productos (precio editable)
+              </label>
+              <div class="cart-list" id="pos-cart-list"></div>
+            </div>
+
+            <!-- 4. Descuento y Propina -->
+            <div class="form-grid" style="grid-template-columns: 1fr 1fr; gap:10px; margin-top:8px;">
+              <div class="field">
+                <label>Descuento (<span id="lbl-disc-type">$</span>)</label>
+                <div style="display:flex; gap:5px;">
+                  <input type="number" id="pos-discount" min="0" step="0.01" value="0" oninput="updateCartTotals()" />
+                  <button class="btn btn-dark btn-sm" id="btn-toggle-disc-type" onclick="toggleDiscountMode()" title="Cambiar entre monto fijo o %">$</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Propina (barbero)</label>
+                <input type="number" id="pos-tip" min="0" step="0.01" value="0" oninput="updateCartTotals()" />
+              </div>
+            </div>
+
+            <!-- Totales -->
+            <div class="totals-box">
+              <div class="total-line"><span>Subtotal</span><span id="pos-subtotal">Bs. 0.00</span></div>
+              <div class="total-line" id="pos-disc-row" style="display:none; color:#fca5a5;"><span>Descuento</span><span id="pos-disc-val">-Bs. 0.00</span></div>
+              <div class="total-line" id="pos-tip-row" style="display:none; color:#86efac;"><span>Propina</span><span id="pos-tip-val">+Bs. 0.00</span></div>
+              <div class="total-line grand"><span>TOTAL A COBRAR</span><span id="pos-grand-total">Bs. 0.00</span></div>
+            </div>
+
+            <!-- 5. Método de pago -->
+            <div style="margin-bottom:12px;">
+              <label style="display:block; font-size:0.8rem; color:var(--text-soft); font-weight:700; margin-bottom:6px;">
+                4. Método de Pago
+              </label>
+              <div class="pay-chips" id="pos-pay-chips">
+                <button class="select-chip active" data-pay="Efectivo" onclick="setPaymentMethod('Efectivo')">💵 Efectivo</button>
+                <button class="select-chip" data-pay="QR / Transferencia" onclick="setPaymentMethod('QR / Transferencia')">📱 QR / Transf.</button>
+                <button class="select-chip" data-pay="Tarjeta" onclick="setPaymentMethod('Tarjeta')">💳 Tarjeta</button>
+                <button class="select-chip" data-pay="Mixto" onclick="setPaymentMethod('Mixto')">🔀 Mixto</button>
+              </div>
+
+              <!-- Pago en efectivo: cálculo de cambio -->
+              <div id="pos-cash-change-box" style="margin-top:8px; display:flex; align-items:center; gap:8px; background:var(--bg-elev); padding:8px 10px; border-radius:10px;">
+                <span style="font-size:0.8rem; color:var(--muted); white-space:nowrap;">Recibido:</span>
+                <input type="number" id="pos-cash-received" min="0" step="0.01" placeholder="Opcional" style="padding:6px 9px;" oninput="updateChangeDisplay()" />
+                <span style="font-size:0.84rem; font-weight:700; white-space:nowrap; color:var(--gold-light);" id="pos-cash-change">Cambio: —</span>
+              </div>
+
+              <!-- Pago Mixto -->
+              <div id="pos-mixed-box" style="display:none; margin-top:8px; background:var(--bg-elev); padding:10px; border-radius:10px; border:1px solid var(--border);">
+                <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr; gap:8px;">
+                  <div class="field">
+                    <label>Efectivo</label>
+                    <input type="number" id="mix-cash" min="0" step="0.01" value="0" oninput="updateMixedRemaining()" />
+                  </div>
+                  <div class="field">
+                    <label>QR / Transf.</label>
+                    <input type="number" id="mix-qr" min="0" step="0.01" value="0" oninput="updateMixedRemaining()" />
+                  </div>
+                  <div class="field">
+                    <label>Tarjeta</label>
+                    <input type="number" id="mix-card" min="0" step="0.01" value="0" oninput="updateMixedRemaining()" />
+                  </div>
+                </div>
+                <div style="margin-top:6px; font-size:0.82rem; display:flex; justify-content:space-between;">
+                  <span>Falta asignar:</span>
+                  <strong id="mix-remaining" style="color:var(--gold-light);">Bs. 0.00</strong>
+                </div>
+              </div>
+            </div>
+
+            <button class="btn btn-gold btn-lg" style="width:100%; font-size:1.08rem;" onclick="completeSale()">
+              ✅ COBRAR Y REGISTRAR
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ VISTA 2: CAJA Y FINANZAS ============ -->
+      <section class="view" id="view-caja">
+        <div class="view-header">
+          <div>
+            <h2 class="view-title">Caja y Finanzas</h2>
+            <p class="view-subtitle">Control diario de ingresos, métodos de pago, gastos y cierres de caja</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <input type="date" id="caja-date-filter" style="width:auto;" onchange="renderCaja()" />
+            <button class="btn btn-dark" onclick="openExpenseModal()">➖ Registrar Gasto</button>
+            <button class="btn btn-gold" onclick="openClosureModal()">🔒 Hacer Cierre de Caja</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="caja-kpis"></div>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap:14px; margin-bottom:18px;">
+          <div class="card">
+            <div class="card-title">💳 Desglose por Método de Pago</div>
+            <div id="caja-payment-breakdown"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">
+              <span>💸 Gastos / Salidas del Día</span>
+              <button class="btn btn-dark btn-sm" onclick="openExpenseModal()">+ Gasto</button>
+            </div>
+            <div id="caja-expenses-list"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-title">
+            <span>📄 Ventas y Servicios del Día</span>
+            <button class="btn btn-dark btn-sm" onclick="exportSalesCSV()">⬇️ Exportar Ventas CSV</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Hora</th>
+                  <th>Servicios / Productos</th>
+                  <th>Barbero</th>
+                  <th>Cliente</th>
+                  <th>Método de Pago</th>
+                  <th>Desc. / Prop.</th>
+                  <th>Total</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="caja-sales-table"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📚 Historial de Cierres de Caja</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha Cierre</th>
+                  <th>Ingresos</th>
+                  <th>Gastos</th>
+                  <th>Efectivo Esperado</th>
+                  <th>Efectivo Contado</th>
+                  <th>Diferencia</th>
+                  <th>Responsable</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="caja-closures-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ VISTA 3: AGENDA / CITAS ============ -->
+      <section class="view" id="view-citas">
+        <div class="view-header">
+          <div>
+            <h2 class="view-title">Agenda / Citas</h2>
+            <p class="view-subtitle">Turnos programados listos para pasar directo a cobro cuando llegue el cliente</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="citas-filter" style="width:auto;" onchange="renderCitas()">
+              <option value="upcoming">Hoy y próximos días</option>
+              <option value="today">Solo hoy</option>
+              <option value="all">Todas las citas</option>
+            </select>
+            <button class="btn btn-gold" onclick="openApptModal()">➕ Nueva Cita</button>
+          </div>
+        </div>
+
+        <div class="cards-grid" id="citas-grid"></div>
+      </section>
+
+      <!-- ============ VISTA 4: CLIENTES ============ -->
+      <section class="view" id="view-clientes">
+        <div class="view-header">
+          <div>
+            <h2 class="view-title">Clientes Frecuentes</h2>
+            <p class="view-subtitle">Historial de visitas, preferencias de corte y programa de fidelidad (opcional)</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" id="clientes-search" placeholder="🔍 Buscar nombre o teléfono..." style="width:240px;" oninput="renderClientes()" />
+            <button class="btn btn-dark btn-sm" onclick="exportClientsCSV()">⬇️ CSV</button>
+            <button class="btn btn-gold" onclick="openClientModal()">➕ Nuevo Cliente</button>
+          </div>
+        </div>
+
+        <div class="cards-grid" id="clientes-grid"></div>
+      </section>
+
+      <!-- ============ VISTA 5: BARBEROS Y COMISIONES ============ -->
+      <section class="view" id="view-comisiones">
+        <div class="view-header">
+          <div>
+            <h2 class="view-title">Barberos y Comisiones</h2>
+            <p class="view-subtitle">Cálculo automático de producción, propinas y liquidación por barbero</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <select id="comm-period" style="width:auto;" onchange="onCommPeriodChange()">
+              <option value="today">Hoy</option>
+              <option value="week">Esta semana</option>
+              <option value="month">Este mes</option>
+              <option value="custom">Rango personalizado</option>
+            </select>
+            <input type="date" id="comm-from" style="width:auto; display:none;" onchange="renderComisiones()" />
+            <input type="date" id="comm-to" style="width:auto; display:none;" onchange="renderComisiones()" />
+            <button class="btn btn-dark" onclick="printCommissionsReport()">🖨️ Imprimir</button>
+            <button class="btn btn-gold" onclick="openBarberModal()">➕ Agregar Barbero</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-title">💰 Liquidación de Comisiones</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Barbero</th>
+                  <th>Atenciones</th>
+                  <th>Generado (Servicios)</th>
+                  <th>Generado (Productos)</th>
+                  <th>Comisión Base</th>
+                  <th>Propinas (100%)</th>
+                  <th>Total a Pagar</th>
+                  <th>Config. %</th>
+                </tr>
+              </thead>
+              <tbody id="comm-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">👥 Equipo de Barberos / Estilistas</div>
+          <div class="cards-grid" id="barbers-grid"></div>
+        </div>
+      </section>
+
+      <!-- ============ VISTA 6: CATÁLOGO ============ -->
+      <section class="view" id="view-catalogo">
+        <div class="view-header">
+          <div>
+            <h2 class="view-title">Catálogo de Servicios y Productos</h2>
+            <p class="view-subtitle">Configura precios, duración estimada y comisión personalizada por ítem</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-gold" onclick="openCatalogModal('service')">✂️ Nuevo Servicio</button>
+            <button class="btn btn-outline-gold" onclick="openCatalogModal('product')">🧴 Nuevo Producto</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-title">✂️ Servicios de Barbería / Peluquería</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Servicio</th>
+                  <th>Categoría</th>
+                  <th>Precio</th>
+                  <th>Duración</th>
+                  <th>Comisión Barbero</th>
+                  <th>Estado</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="catalog-services-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🧴 Productos de Reventa</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Producto</th>
+                  <th>Precio Venta</th>
+                  <th>Costo</th>
+                  <th>Stock</th>
+                  <th>Comisión</th>
+                  <th>Estado</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="catalog-products-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ VISTA 7: INVENTARIO ============ -->
+      <section class="view" id="view-inventario">
+        <div class="view-header">
+          <div>
+            <h2 class="view-title">Inventario de Insumos y Reventa</h2>
+            <p class="view-subtitle">Control simple de stock con alertas cuando queda poco</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-dark btn-sm" id="btn-inv-low" onclick="toggleInvLowFilter()">⚠️ Solo stock bajo</button>
+            <button class="btn btn-dark btn-sm" onclick="exportInventoryCSV()">⬇️ Exportar CSV</button>
+            <button class="btn btn-gold" onclick="openInventoryModal()">➕ Nuevo Insumo / Producto</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="inv-kpis"></div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Artículo</th>
+                  <th>Tipo</th>
+                  <th>Stock Actual</th>
+                  <th>Mínimo Alerta</th>
+                  <th>Estado</th>
+                  <th>Ajuste Rápido</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="inv-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ VISTA 8: RESPALDO Y AJUSTES ============ -->
+      <section class="view" id="view-ajustes">
+        <div class="view-header">
+          <div>
+            <h2 class="view-title">Respaldo y Ajustes</h2>
+            <p class="view-subtitle">Identidad de Hugo's, logotipo, moneda, fidelidad y copias de seguridad</p>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap:16px;">
+          <!-- Identidad y Logo -->
+          <div class="card card-gold">
+            <div class="card-title">💈 Identidad y Logotipo</div>
+            <div style="display:flex; align-items:center; gap:14px; margin-bottom:14px;">
+              <div class="splash-logo-wrap" style="width:76px; height:76px; margin:0; flex-shrink:0;">
+                <img class="brand-logo-img" alt="Logo preview" />
+              </div>
+              <div style="flex:1;">
+                <label class="btn btn-outline-gold btn-sm" style="cursor:pointer; display:inline-flex;">
+                  🖼️ Subir / Cambiar Logo
+                  <input type="file" accept="image/*" style="display:none;" onchange="handleLogoUpload(event)" />
+                </label>
+                <button class="btn btn-dark btn-sm" style="margin-left:6px;" onclick="resetDefaultLogo()">Restaurar emblema</button>
+                <p style="font-size:0.77rem; color:var(--muted); margin-top:6px;">Se mostrará en el encabezado, pantalla de inicio y reportes de caja.</p>
+              </div>
+            </div>
+
+            <div class="form-grid" style="grid-template-columns:1fr;">
+              <div class="field">
+                <label>Nombre del Negocio</label>
+                <input type="text" id="set-biz-name" />
+              </div>
+              <div class="field">
+                <label>Subtítulo / Eslogan</label>
+                <input type="text" id="set-biz-sub" />
+              </div>
+              <div class="field">
+                <label>Teléfono / Dirección (para reportes y recibos)</label>
+                <input type="text" id="set-biz-contact" placeholder="Ej. Av. Principal #123 • Cel. 700-00000" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Moneda, Fidelidad y Seguridad -->
+          <div class="card">
+            <div class="card-title">⚙️ Moneda, Fidelidad y Acceso</div>
+            <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+              <div class="field">
+                <label>Símbolo de Moneda</label>
+                <input type="text" id="set-currency" placeholder="Bs." />
+              </div>
+              <div class="field">
+                <label>Atajos de moneda</label>
+                <select onchange="if(this.value) document.getElementById('set-currency').value=this.value;">
+                  <option value="">Elegir...</option>
+                  <option value="Bs.">Bs. (BOB)</option>
+                  <option value="$">$ (USD / ARS / MXN / CLP)</option>
+                  <option value="S/">S/ (PEN)</option>
+                  <option value="€">€ (EUR)</option>
+                  <option value="Gs.">Gs. (PYG)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Cortes para premio fidelidad</label>
+                <input type="number" id="set-loyalty-goal" min="1" max="50" />
+              </div>
+              <div class="field">
+                <label>PIN de acceso (opcional)</label>
+                <input type="text" id="set-pin" placeholder="Vacío = sin PIN" maxlength="10" />
+              </div>
+            </div>
+            <div style="margin-top:12px; display:flex; align-items:center; gap:8px;">
+              <input type="checkbox" id="set-show-splash" style="width:auto;" />
+              <label for="set-show-splash" style="font-size:0.88rem; cursor:pointer;">Mostrar pantalla de bienvenida/logo al abrir</label>
+            </div>
+            <div style="margin-top:16px;">
+              <button class="btn btn-gold" style="width:100%;" onclick="saveSettings()">💾 Guardar Ajustes</button>
+            </div>
+          </div>
+
+          <!-- Respaldo JSON / CSV -->
+          <div class="card">
+            <div class="card-title">💾 Exportar e Importar Respaldos</div>
+            <p style="font-size:0.85rem; color:var(--muted); margin-bottom:12px;">
+              Tus datos se guardan en este navegador. Descarga un respaldo JSON periódicamente para no perder nada o llevarlo a otro dispositivo.
+            </p>
+            <div style="display:flex; flex-direction:column; gap:9px;">
+              <button class="btn btn-gold" onclick="exportJSON()">⬇️ Exportar Respaldo Completo (JSON)</button>
+              <label class="btn btn-outline-gold" style="cursor:pointer;">
+                ⬆️ Importar Respaldo (JSON)
+                <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event)" />
+              </label>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:4px;">
+                <button class="btn btn-dark btn-sm" onclick="exportSalesCSV()">📄 Ventas (CSV)</button>
+                <button class="btn btn-dark btn-sm" onclick="exportExpensesCSV()">📄 Gastos (CSV)</button>
+                <button class="btn btn-dark btn-sm" onclick="exportClientsCSV()">📄 Clientes (CSV)</button>
+                <button class="btn btn-dark btn-sm" onclick="exportInventoryCSV()">📄 Inventario (CSV)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Limpieza de datos de ejemplo -->
+          <div class="card">
+            <div class="card-title">🧹 Datos Iniciales y Limpieza</div>
+            <p style="font-size:0.85rem; color:var(--muted); margin-bottom:12px;">
+              La aplicación incluye datos de ejemplo para que pruebes todo. Cuando estés listo para usarla en tu barbería real, puedes limpiar los movimientos de prueba.
+            </p>
+            <div style="display:flex; flex-direction:column; gap:9px;">
+              <button class="btn btn-danger" onclick="clearTransactionsOnly()">
+                🧽 Empezar en limpio (borrar ventas, gastos, citas y cierres)
+              </button>
+              <button class="btn btn-dark" onclick="restoreDemoData()">
+                🔄 Restaurar datos de ejemplo iniciales
+              </button>
+              <button class="btn btn-danger" onclick="hardResetAll()">
+                ⚠️ Borrar TODO (reinicio completo de fábrica)
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Navegación Móvil Inferior -->
+  <nav class="mobile-nav">
+    <button class="mobile-nav-btn active" data-view="pos" onclick="navigate('pos')">
+      <span class="ico">⚡</span><span>Cobrar</span>
+    </button>
+    <button class="mobile-nav-btn" data-view="caja" onclick="navigate('caja')">
+      <span class="ico">💵</span><span>Caja</span>
+    </button>
+    <button class="mobile-nav-btn" data-view="citas" onclick="navigate('citas')">
+      <span class="ico">📅</span><span>Citas</span>
+    </button>
+    <button class="mobile-nav-btn" data-view="clientes" onclick="navigate('clientes')">
+      <span class="ico">👤</span><span>Clientes</span>
+    </button>
+    <button class="mobile-nav-btn" data-view="inventario" onclick="navigate('inventario')">
+      <span class="ico">📦</span><span>Stock</span>
+    </button>
+    <button class="mobile-nav-btn" data-view="more" onclick="openMobileMoreMenu()">
+      <span class="ico">☰</span><span>Más</span>
+    </button>
+  </nav>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <!-- Modal Dinámico -->
+  <div class="modal-backdrop" id="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box" id="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-title">Modal</h3>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Área de Impresión -->
+  <div id="print-area"></div>
+
+  <script>
+    /* ==========================================================================
+       LOGO SVG POR DEFECTO DE HUGO'S (Emblema dorado clásico de barbería)
+       ========================================================================== */
+    const DEFAULT_LOGO_SVG = `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+        <defs>
+          <radialGradient id="bg" cx="50%" cy="40%" r="65%">
+            <stop offset="0%" stop-color="#1e222d"/>
+            <stop offset="100%" stop-color="#090a0e"/>
+          </radialGradient>
+          <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f8e18c"/>
+            <stop offset="50%" stop-color="#d4af37"/>
+            <stop offset="100%" stop-color="#8e6b16"/>
+          </linearGradient>
+        </defs>
+        <circle cx="100" cy="100" r="96" fill="url(#bg)" stroke="url(#gold)" stroke-width="5"/>
+        <circle cx="100" cy="100" r="86" fill="none" stroke="url(#gold)" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.7"/>
+        <!-- Corona / Estrella superior -->
+        <path d="M84 42 L91 29 L100 37 L109 29 L116 42 Z" fill="url(#gold)"/>
+        <!-- Tijeras y navaja cruzadas estilizadas -->
+        <g stroke="url(#gold)" stroke-width="4" stroke-linecap="round" fill="none">
+          <line x1="62" y1="138" x2="132" y2="62"/>
+          <line x1="138" y1="138" x2="68" y2="62"/>
+          <circle cx="58" cy="144" r="9"/>
+          <circle cx="142" cy="144" r="9"/>
+        </g>
+        <!-- Banda central -->
+        <rect x="28" y="84" width="144" height="36" rx="8" fill="#0d0f15" stroke="url(#gold)" stroke-width="2.5"/>
+        <text x="100" y="109" text-anchor="middle" font-family="Georgia, serif" font-weight="bold" font-size="25" letter-spacing="3" fill="url(#gold)">HUGO'S</text>
+        <text x="100" y="169" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="10" letter-spacing="2.5" fill="#d4af37">BARBERÍA</text>
+      </svg>
+    `.trim();
+    const DEFAULT_LOGO_DATA_URL = 'data:image/svg+xml;utf8,' + encodeURIComponent(DEFAULT_LOGO_SVG);
+
+    /* ==========================================================================
+       ESTADO Y BASE DE DATOS EN LOCALSTORAGE
+       ========================================================================== */
+    const STORAGE_KEY = 'hugos_barberia_db_v1';
+
+    function uid(prefix = 'id') {
+      return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    function todayISO(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function nowTimeHHMM() {
+      const d = new Date();
+      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+
+    function createDemoData() {
+      const today = todayISO(0);
+      const yesterday = todayISO(-1);
+      const tomorrow = todayISO(1);
+
+      const barbers = [
+        { id: 'b_hugo', name: 'Hugo', role: 'Master Barber', serviceRate: 60, productRate: 15, active: true },
+        { id: 'b_mateo', name: 'Mateo', role: 'Barbero Senior', serviceRate: 50, productRate: 10, active: true },
+        { id: 'b_carlos', name: 'Carlos', role: 'Estilista', serviceRate: 50, productRate: 10, active: true }
+      ];
+
+      const catalog = [
+        { id: 's_clasico', type: 'service', category: 'Cabello', name: 'Corte Clásico', price: 35, duration: 30, commissionMode: 'barber', customRate: 50, active: true },
+        { id: 's_fade', type: 'service', category: 'Cabello', name: 'Fade / Degradado', price: 45, duration: 40, commissionMode: 'barber', customRate: 50, active: true },
+        { id: 's_barba', type: 'service', category: 'Barba', name: 'Perfilado de Barba', price: 25, duration: 20, commissionMode: 'barber', customRate: 50, active: true },
+        { id: 's_combo', type: 'service', category: 'Combo', name: 'Corte + Barba VIP', price: 65, duration: 55, commissionMode: 'barber', customRate: 50, active: true },
+        { id: 's_cejas', type: 'service', category: 'Detalles', name: 'Cejas con Navaja', price: 15, duration: 10, commissionMode: 'barber', customRate: 50, active: true },
+        { id: 's_color', type: 'service', category: 'Color', name: 'Tintura / Color', price: 90, duration: 60, commissionMode: 'custom', customRate: 40, active: true },
+        { id: 's_nino', type: 'service', category: 'Cabello', name: 'Corte Niño', price: 30, duration: 25, commissionMode: 'barber', customRate: 50, active: true },
+        { id: 's_afeitado', type: 'service', category: 'Barba', name: 'Afeitado Toalla Caliente', price: 35, duration: 30, commissionMode: 'barber', customRate: 50, active: true },
+
+        { id: 'p_cera', type: 'product', category: 'Reventa', name: 'Cera Mate 100g', price: 45, cost: 25, stock: 12, minStock: 4, commissionMode: 'barber', customRate: 10, active: true },
+        { id: 'p_pomada', type: 'product', category: 'Reventa', name: 'Pomada Clásica Brillo', price: 50, cost: 28, stock: 3, minStock: 5, commissionMode: 'barber', customRate: 10, active: true },
+        { id: 'p_minox', type: 'product', category: 'Reventa', name: 'Minoxidil 5% 60ml', price: 85, cost: 50, stock: 7, minStock: 3, commissionMode: 'barber', customRate: 10, active: true },
+        { id: 'p_aceite', type: 'product', category: 'Reventa', name: 'Aceite para Barba', price: 40, cost: 20, stock: 9, minStock: 3, commissionMode: 'barber', customRate: 10, active: true }
+      ];
+
+      const supplies = [
+        { id: 'i_cuchillas', name: 'Cuchillas Doble Filo (Caja x100)', category: 'Insumo', stock: 2, minStock: 3, unit: 'cajas' },
+        { id: 'i_papel', name: 'Papel Cuello Desechable', category: 'Insumo', stock: 8, minStock: 3, unit: 'rollos' },
+        { id: 'i_shampoo', name: 'Shampoo Lavacabezas 1L', category: 'Insumo', stock: 4, minStock: 2, unit: 'botellas' },
+        { id: 'i_alcohol', name: 'Alcohol / Desinfectante Spray', category: 'Insumo', stock: 5, minStock: 2, unit: 'frascos' }
+      ];
+
+      const clients = [
+        { id: 'c_1', name: 'Rodrigo Morales', phone: '71234567', notes: 'Mid fade #0.5, arriba tijera 2 dedos, barba cuadrada.', visits: 8, lastVisit: today },
+        { id: 'c_2', name: 'Andrés Salazar', phone: '76543210', notes: 'Corte clásico con peine #2 a los lados. Sensible en cuello.', visits: 10, lastVisit: yesterday },
+        { id: 'c_3', name: 'Luis Fernando Vega', phone: '70112233', notes: 'Low fade + cejas. Usa cera mate.', visits: 4, lastVisit: yesterday }
+      ];
+
+      const sales = [
+        {
+          id: 'v_1', date: today, time: '09:45', barberId: 'b_hugo', barberName: 'Hugo',
+          clientId: null, clientName: 'Cliente casual',
+          items: [{ catalogId: 's_fade', type: 'service', name: 'Fade / Degradado', price: 45, qty: 1, commissionRate: 60 }],
+          subtotal: 45, discount: 0, tip: 5, total: 50,
+          paymentMethod: 'Efectivo', paymentSplit: { cash: 50, qr: 0, card: 0 },
+          commissionTotal: 27
+        },
+        {
+          id: 'v_2', date: today, time: '11:15', barberId: 'b_mateo', barberName: 'Mateo',
+          clientId: 'c_1', clientName: 'Rodrigo Morales',
+          items: [
+            { catalogId: 's_combo', type: 'service', name: 'Corte + Barba VIP', price: 65, qty: 1, commissionRate: 50 },
+            { catalogId: 'p_cera', type: 'product', name: 'Cera Mate 100g', price: 45, qty: 1, commissionRate: 10 }
+          ],
+          subtotal: 110, discount: 0, tip: 0, total: 110,
+          paymentMethod: 'QR / Transferencia', paymentSplit: { cash: 0, qr: 110, card: 0 },
+          commissionTotal: 37
+        },
+        {
+          id: 'v_3', date: yesterday, time: '17:30', barberId: 'b_carlos', barberName: 'Carlos',
+          clientId: 'c_2', clientName: 'Andrés Salazar',
+          items: [{ catalogId: 's_clasico', type: 'service', name: 'Corte Clásico', price: 35, qty: 1, commissionRate: 50 }],
+          subtotal: 35, discount: 0, tip: 5, total: 40,
+          paymentMethod: 'Efectivo', paymentSplit: { cash: 40, qr: 0, card: 0 },
+          commissionTotal: 17.5
+        }
+      ];
+
+      const expenses = [
+        { id: 'e_1', date: today, time: '08:50', category: 'Insumos', description: 'Botella de talco y toallas desechables', amount: 35, method: 'Efectivo' }
+      ];
+
+      const appointments = [
+        { id: 'a_1', date: today, time: '17:30', clientId: 'c_3', clientName: 'Luis Fernando Vega', phone: '70112233', barberId: 'b_hugo', serviceId: 's_combo', serviceName: 'Corte + Barba VIP', notes: 'Trae referencia de foto', status: 'pendiente' },
+        { id: 'a_2', date: today, time: '18:30', clientId: null, clientName: 'Sebastián (nuevo)', phone: '78899001', barberId: 'b_mateo', serviceId: 's_fade', serviceName: 'Fade / Degradado', notes: '', status: 'pendiente' },
+        { id: 'a_3', date: tomorrow, time: '10:00', clientId: 'c_1', clientName: 'Rodrigo Morales', phone: '71234567', barberId: 'b_hugo', serviceId: 's_fade', serviceName: 'Fade / Degradado', notes: 'Antes de viaje', status: 'pendiente' }
+      ];
+
+      return {
+        settings: {
+          businessName: "HUGO'S",
+          subtitle: 'Barbería & Peluquería',
+          contact: 'Tu dirección y teléfono aquí',
+          currency: 'Bs.',
+          loyaltyGoal: 10,
+          pin: '',
+          showSplash: true,
+          logoDataUrl: ''
+        },
+        barbers,
+        catalog,
+        supplies,
+        clients,
+        sales,
+        expenses,
+        appointments,
+        closures: []
+      };
+    }
+
+    let db = loadDB();
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const seed = createDemoData();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+          return seed;
+        }
+        const parsed = JSON.parse(raw);
+        // Asegurar estructura mínima
+        const base = createDemoData();
+        return {
+          settings: { ...base.settings, ...(parsed.settings || {}) },
+          barbers: Array.isArray(parsed.barbers) ? parsed.barbers : base.barbers,
+          catalog: Array.isArray(parsed.catalog) ? parsed.catalog : base.catalog,
+          supplies: Array.isArray(parsed.supplies) ? parsed.supplies : base.supplies,
+          clients: Array.isArray(parsed.clients) ? parsed.clients : [],
+          sales: Array.isArray(parsed.sales) ? parsed.sales : [],
+          expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+          appointments: Array.isArray(parsed.appointments) ? parsed.appointments : [],
+          closures: Array.isArray(parsed.closures) ? parsed.closures : []
+        };
+      } catch (e) {
+        console.error('Error cargando DB:', e);
+        return createDemoData();
+      }
+    }
+
+    function saveDB() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      refreshGlobalIndicators();
+    }
+
+    function fmtMoney(val) {
+      const num = Number(val || 0);
+      return `${db.settings.currency} ${num.toFixed(2)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, type = 'success') {
+      const wrap = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 220);
+      }, 2800);
+    }
+
+    /* ==========================================================================
+       IDENTIDAD, LOGO Y SPLASH SCREEN
+       ========================================================================== */
+    function getLogoUrl() {
+      return db.settings.logoDataUrl || DEFAULT_LOGO_DATA_URL;
+    }
+
+    function applyBranding() {
+      const logoUrl = getLogoUrl();
+      document.querySelectorAll('.brand-logo-img').forEach(img => { img.src = logoUrl; });
+      document.getElementById('hdr-biz-name').textContent = db.settings.businessName || "HUGO'S";
+      document.getElementById('hdr-biz-sub').textContent = db.settings.subtitle || 'Barbería & Peluquería';
+      document.getElementById('splash-biz-name').textContent = db.settings.businessName || "HUGO'S";
+      document.getElementById('splash-biz-sub').textContent = db.settings.subtitle || 'Barbería & Peluquería';
+      document.title = `${db.settings.businessName || "Hugo's"} — Barbería & Peluquería`;
+      if (typeof posState !== 'undefined' && posState.discountMode === 'amount') {
+        const cur = db.settings.currency || 'Bs.';
+        const lbl = document.getElementById('lbl-disc-type');
+        const btn = document.getElementById('btn-toggle-disc-type');
+        if (lbl) lbl.textContent = cur;
+        if (btn) btn.textContent = cur;
+      }
+    }
+
+    function initSplash() {
+      const splash = document.getElementById('splash-screen');
+      const today = todayISO(0);
+      const todaySales = db.sales.filter(s => s.date === today);
+      const income = todaySales.reduce((acc, s) => acc + Number(s.total || 0), 0);
+      document.getElementById('splash-today-total').textContent = fmtMoney(income);
+      document.getElementById('splash-today-count').textContent = todaySales.length;
+      document.getElementById('splash-date-label').textContent = new Date().toLocaleDateString('es-ES', {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+      });
+
+      const hasPin = Boolean(db.settings.pin && db.settings.pin.trim());
+      document.getElementById('splash-pin-wrap').style.display = hasPin ? 'block' : 'none';
+      document.getElementById('splash-pin-error').textContent = '';
+      document.getElementById('splash-pin-input').value = '';
+
+      if (!db.settings.showSplash && !hasPin) {
+        splash.classList.add('hidden');
+      } else {
+        splash.classList.remove('hidden');
+      }
+    }
+
+    function enterApp() {
+      const hasPin = Boolean(db.settings.pin && db.settings.pin.trim());
+      if (hasPin) {
+        const entered = document.getElementById('splash-pin-input').value.trim();
+        if (entered !== db.settings.pin.trim()) {
+          document.getElementById('splash-pin-error').textContent = 'PIN incorrecto. Intenta nuevamente.';
+          return;
+        }
+      }
+      document.getElementById('splash-screen').classList.add('hidden');
+    }
+
+    function lockScreen() {
+      initSplash();
+      document.getElementById('splash-screen').classList.remove('hidden');
+    }
+
+    document.getElementById('btn-enter-app').addEventListener('click', enterApp);
+    document.getElementById('splash-pin-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') enterApp();
+    });
+
+    /* ==========================================================================
+       NAVEGACIÓN Y INDICADORES GLOBALES
+       ========================================================================== */
+    let currentView = 'pos';
+
+    function navigate(view) {
+      currentView = view;
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById('view-' + view);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === view);
+      });
+
+      if (view === 'pos') renderPOS();
+      if (view === 'caja') renderCaja();
+      if (view === 'citas') renderCitas();
+      if (view === 'clientes') renderClientes();
+      if (view === 'comisiones') renderComisiones();
+      if (view === 'catalogo') renderCatalogo();
+      if (view === 'inventario') renderInventario();
+      if (view === 'ajustes') renderAjustes();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function getLowStockCount() {
+      const prodLow = db.catalog.filter(c => c.type === 'product' && c.active && Number(c.stock) <= Number(c.minStock)).length;
+      const supLow = db.supplies.filter(s => Number(s.stock) <= Number(s.minStock)).length;
+      return prodLow + supLow;
+    }
+
+    function refreshGlobalIndicators() {
+      const today = todayISO(0);
+      const todaySales = db.sales.filter(s => s.date === today);
+      const totalToday = todaySales.reduce((a, b) => a + Number(b.total || 0), 0);
+      document.getElementById('hdr-today-income').textContent = fmtMoney(totalToday);
+      document.getElementById('hdr-today-count').textContent = `${todaySales.length} cobro${todaySales.length === 1 ? '' : 's'}`;
+
+      const pendingToday = db.appointments.filter(a => a.date === today && (a.status === 'pendiente' || a.status === 'en_silla')).length;
+      const badgeCitas = document.getElementById('badge-citas');
+      badgeCitas.style.display = pendingToday > 0 ? 'inline-block' : 'none';
+      badgeCitas.textContent = pendingToday;
+
+      const lowStock = getLowStockCount();
+      const badgeStock = document.getElementById('badge-stock');
+      badgeStock.style.display = lowStock > 0 ? 'inline-block' : 'none';
+      badgeStock.textContent = lowStock;
+    }
+
+    /* ==========================================================================
+       MÓDULO 1: COBRO RÁPIDO (POS)
+       ========================================================================== */
+    const posState = {
+      tab: 'service',
+      barberId: null,
+      clientId: '',
+      cart: [],
+      discountMode: 'amount', // 'amount' | 'percent'
+      paymentMethod: 'Efectivo',
+      linkedApptId: null
+    };
+
+    function renderPOS() {
+      // Barbero seleccionado por defecto
+      const activeBarbers = db.barbers.filter(b => b.active);
+      if (!posState.barberId || !activeBarbers.some(b => b.id === posState.barberId)) {
+        posState.barberId = activeBarbers[0] ? activeBarbers[0].id : null;
+      }
+
+      // KPIs de hoy
+      const today = todayISO(0);
+      const todaySales = db.sales.filter(s => s.date === today);
+      const todayExp = db.expenses.filter(e => e.date === today);
+      const income = todaySales.reduce((a, s) => a + Number(s.total || 0), 0);
+      const cashIncome = todaySales.reduce((a, s) => a + Number(s.paymentSplit?.cash || 0), 0);
+      const digitalIncome = income - cashIncome;
+      const expTotal = todayExp.reduce((a, e) => a + Number(e.amount || 0), 0);
+      const avg = todaySales.length ? income / todaySales.length : 0;
+      const pendingAppts = db.appointments.filter(a => a.date === today && a.status !== 'completada' && a.status !== 'cancelada').length;
+
+      document.getElementById('pos-kpi-income').textContent = fmtMoney(income);
+      document.getElementById('pos-kpi-tickets').textContent = `${todaySales.length} atención(es) hoy`;
+      document.getElementById('pos-kpi-cash').textContent = fmtMoney(cashIncome);
+      document.getElementById('pos-kpi-digital').textContent = fmtMoney(digitalIncome);
+      document.getElementById('pos-kpi-expenses').textContent = fmtMoney(expTotal);
+      document.getElementById('pos-kpi-net').textContent = fmtMoney(income - expTotal);
+      document.getElementById('pos-kpi-avg').textContent = fmtMoney(avg);
+      document.getElementById('pos-kpi-appts').textContent = pendingAppts;
+
+      // Chips de barberos
+      const bWrap = document.getElementById('pos-barber-chips');
+      if (!activeBarbers.length) {
+        bWrap.innerHTML = `<span style="color:var(--muted); font-size:0.85rem;">Agrega un barbero en la pestaña Barberos</span>`;
+      } else {
+        bWrap.innerHTML = activeBarbers.map(b => `
+          <button class="select-chip ${posState.barberId === b.id ? 'active' : ''}" onclick="selectPosBarber('${b.id}')">
+            💈 ${escapeHtml(b.name)}
+          </button>
+        `).join('');
+      }
+
+      // Selector de cliente (OPCIONAL)
+      const cSelect = document.getElementById('pos-client-select');
+      const currentClient = posState.clientId;
+      cSelect.innerHTML = `<option value="">🚶 Cliente casual / anónimo (sin ficha)</option>` +
+        db.clients
+          .slice()
+          .sort((a, b) => a.name.localeCompare(b.name))
+          .map(c => `<option value="${c.id}">${escapeHtml(c.name)}${c.phone ? ' (' + escapeHtml(c.phone) + ')' : ''}</option>`)
+          .join('');
+      cSelect.value = currentClient || '';
+      onPosClientChange();
+
+      renderPosCatalog();
+      renderCart();
+      renderPosTodayList();
+    }
+
+    function setPosTab(tab) {
+      posState.tab = tab;
+      document.getElementById('tab-pos-services').classList.toggle('active', tab === 'service');
+      document.getElementById('tab-pos-products').classList.toggle('active', tab === 'product');
+      renderPosCatalog();
+    }
+
+    function renderPosCatalog() {
+      const q = (document.getElementById('pos-search').value || '').toLowerCase().trim();
+      const items = db.catalog.filter(c =>
+        c.active &&
+        c.type === posState.tab &&
+        (!q || c.name.toLowerCase().includes(q) || (c.category || '').toLowerCase().includes(q))
+      );
+
+      const grid = document.getElementById('pos-catalog-grid');
+      if (!items.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1; padding:24px; text-align:center; color:var(--muted);">No hay ítems que coincidan.</div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map(item => {
+        const stockNote = item.type === 'product'
+          ? `<span class="badge ${Number(item.stock) <= Number(item.minStock) ? 'badge-red' : 'badge-gray'}">Stock: ${item.stock}</span>`
+          : `<span>⏱️ ${item.duration || 30}m</span>`;
+        return `
+          <button class="pos-item-btn" onclick="addToCart('${item.id}')">
+            <div>
+              <div style="font-size:0.72rem; color:var(--gold); text-transform:uppercase; font-weight:700; margin-bottom:3px;">${escapeHtml(item.category || (item.type === 'service' ? 'Servicio' : 'Producto'))}</div>
+              <div class="pos-item-name">${escapeHtml(item.name)}</div>
+            </div>
+            <div class="pos-item-meta">
+              <span class="pos-item-price">${fmtMoney(item.price)}</span>
+              ${stockNote}
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectPosBarber(id) {
+      posState.barberId = id;
+      renderPOS();
+    }
+
+    function onPosClientChange() {
+      const cid = document.getElementById('pos-client-select').value;
+      posState.clientId = cid;
+      const box = document.getElementById('pos-client-info');
+      if (!cid) {
+        box.innerHTML = '';
+        return;
+      }
+      const client = db.clients.find(c => c.id === cid);
+      if (!client) { box.innerHTML = ''; return; }
+      const goal = Number(db.settings.loyaltyGoal || 10);
+      const visits = Number(client.visits || 0);
+      const eligible = visits >= goal;
+      box.innerHTML = `
+        <div class="client-banner">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <strong>⭐ ${visits} / ${goal} visitas</strong>
+            ${eligible ? `<button class="btn btn-gold btn-sm" style="padding:3px 9px; font-size:0.74rem;" onclick="applyLoyaltyReward()">🎁 Canjear premio</button>` : ''}
+          </div>
+          ${client.notes ? `<div style="color:var(--text-soft);">📝 <em>${escapeHtml(client.notes)}</em></div>` : ''}
+        </div>
+      `;
+    }
+
+    function applyLoyaltyReward() {
+      if (!posState.cart.length) {
+        showToast('Agrega primero el servicio al ticket para aplicar el premio.', 'error');
+        return;
+      }
+      // Aplica descuento equivalente al primer servicio del carrito
+      const firstService = posState.cart.find(i => i.type === 'service') || posState.cart[0];
+      posState.discountMode = 'amount';
+      document.getElementById('btn-toggle-disc-type').textContent = db.settings.currency;
+      document.getElementById('lbl-disc-type').textContent = db.settings.currency;
+      document.getElementById('pos-discount').value = Number(firstService.price).toFixed(2);
+      posState.redeemingLoyalty = true;
+      updateCartTotals();
+      showToast(`Premio aplicado: descuento de ${fmtMoney(firstService.price)} (se reiniciará su contador al cobrar).`);
+    }
+
+    function addToCart(catalogId) {
+      const item = db.catalog.find(c => c.id === catalogId);
+      if (!item) return;
+
+      if (item.type === 'product' && Number(item.stock) <= 0) {
+        showToast(`Sin stock de ${item.name}`, 'error');
+        return;
+      }
+
+      const existing = posState.cart.find(c => c.catalogId === catalogId);
+      if (existing) {
+        if (item.type === 'product' && existing.qty + 1 > Number(item.stock)) {
+          showToast(`Solo quedan ${item.stock} unidades de ${item.name}`, 'error');
+          return;
+        }
+        existing.qty += 1;
+      } else {
+        posState.cart.push({
+          tempId: uid('ci'),
+          catalogId: item.id,
+          type: item.type,
+          name: item.name,
+          price: Number(item.price),
+          qty: 1,
+          commissionMode: item.commissionMode || 'barber',
+          customRate: Number(item.customRate ?? 50)
+        });
+      }
+      renderCart();
+    }
+
+    function addCustomItemToCart(name, price, type) {
+      posState.cart.push({
+        tempId: uid('ci'),
+        catalogId: null,
+        type: type || 'service',
+        name: name.trim(),
+        price: Number(price),
+        qty: 1,
+        commissionMode: 'barber',
+        customRate: 50
+      });
+      renderCart();
+    }
+
+    function updateCartQty(tempId, delta) {
+      const idx = posState.cart.findIndex(c => c.tempId === tempId);
+      if (idx === -1) return;
+      const row = posState.cart[idx];
+      const next = row.qty + delta;
+      if (next <= 0) {
+        posState.cart.splice(idx, 1);
+      } else {
+        if (row.catalogId && row.type === 'product') {
+          const cat = db.catalog.find(c => c.id === row.catalogId);
+          if (cat && next > Number(cat.stock)) {
+            showToast(`Stock máximo disponible: ${cat.stock}`, 'error');
+            return;
+          }
+        }
+        row.qty = next;
+      }
+      renderCart();
+    }
+
+    function updateCartPrice(tempId, newVal) {
+      const row = posState.cart.find(c => c.tempId === tempId);
+      if (!row) return;
+      row.price = Math.max(0, Number(newVal || 0));
+      updateCartTotals();
+    }
+
+    function removeCartItem(tempId) {
+      posState.cart = posState.cart.filter(c => c.tempId !== tempId);
+      renderCart();
+    }
+
+    function clearCart() {
+      posState.cart = [];
+      posState.clientId = '';
+      posState.redeemingLoyalty = false;
+      unlinkPosAppt();
+      document.getElementById('pos-discount').value = 0;
+      document.getElementById('pos-tip').value = 0;
+      document.getElementById('pos-cash-received').value = '';
+      document.getElementById('mix-cash').value = 0;
+      document.getElementById('mix-qr').value = 0;
+      document.getElementById('mix-card').value = 0;
+      setPaymentMethod('Efectivo');
+      renderCart();
+    }
+
+    function unlinkPosAppt() {
+      posState.linkedApptId = null;
+      document.getElementById('pos-appt-notice').style.display = 'none';
+    }
+
+    function renderCart() {
+      const list = document.getElementById('pos-cart-list');
+      if (!posState.cart.length) {
+        list.innerHTML = `<div style="padding:18px; text-align:center; color:var(--muted); border:1px dashed var(--border-subtle); border-radius:10px;">
+          Toca un servicio o producto a la izquierda para empezar.
+        </div>`;
+      } else {
+        list.innerHTML = posState.cart.map(item => `
+          <div class="cart-row">
+            <div>
+              <div class="cart-row-title">${escapeHtml(item.name)}</div>
+              <div class="cart-row-sub">${item.type === 'product' ? '🧴 Producto' : '✂️ Servicio'}</div>
+            </div>
+            <div class="qty-ctrl">
+              <button onclick="updateCartQty('${item.tempId}', -1)">−</button>
+              <span>${item.qty}</span>
+              <button onclick="updateCartQty('${item.tempId}', 1)">+</button>
+            </div>
+            <input type="number" class="price-inline-input" min="0" step="0.01" value="${item.price}" onchange="updateCartPrice('${item.tempId}', this.value)" title="Editar precio unitario" />
+            <button onclick="removeCartItem('${item.tempId}')" style="color:#f87171; font-weight:800; padding:4px 6px;" title="Quitar">✕</button>
+          </div>
+        `).join('');
+      }
+      updateCartTotals();
+    }
+
+    function toggleDiscountMode() {
+      posState.discountMode = posState.discountMode === 'amount' ? 'percent' : 'amount';
+      const label = posState.discountMode === 'percent' ? '%' : db.settings.currency;
+      document.getElementById('btn-toggle-disc-type').textContent = label;
+      document.getElementById('lbl-disc-type').textContent = label;
+      updateCartTotals();
+    }
+
+    function getCartComputation() {
+      const subtotal = posState.cart.reduce((a, i) => a + (Number(i.price) * Number(i.qty)), 0);
+      const discRaw = Math.max(0, Number(document.getElementById('pos-discount').value || 0));
+      let discount = posState.discountMode === 'percent' ? (subtotal * Math.min(100, discRaw) / 100) : discRaw;
+      discount = Math.min(subtotal, discount);
+      const tip = Math.max(0, Number(document.getElementById('pos-tip').value || 0));
+      const net = Math.max(0, subtotal - discount);
+      const total = net + tip;
+      return { subtotal, discount, tip, net, total };
+    }
+
+    function updateCartTotals() {
+      const { subtotal, discount, tip, total } = getCartComputation();
+      document.getElementById('pos-subtotal').textContent = fmtMoney(subtotal);
+
+      const discRow = document.getElementById('pos-disc-row');
+      discRow.style.display = discount > 0 ? 'flex' : 'none';
+      document.getElementById('pos-disc-val').textContent = '-' + fmtMoney(discount);
+
+      const tipRow = document.getElementById('pos-tip-row');
+      tipRow.style.display = tip > 0 ? 'flex' : 'none';
+      document.getElementById('pos-tip-val').textContent = '+' + fmtMoney(tip);
+
+      document.getElementById('pos-grand-total').textContent = fmtMoney(total);
+      updateChangeDisplay();
+      updateMixedRemaining();
+    }
+
+    function setPaymentMethod(method) {
+      posState.paymentMethod = method;
+      document.querySelectorAll('#pos-pay-chips .select-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.pay === method);
+      });
+      document.getElementById('pos-cash-change-box').style.display = method === 'Efectivo' ? 'flex' : 'none';
+      document.getElementById('pos-mixed-box').style.display = method === 'Mixto' ? 'block' : 'none';
+      if (method === 'Mixto') {
+        const { total } = getCartComputation();
+        const curCash = Number(document.getElementById('mix-cash').value || 0);
+        const curQr = Number(document.getElementById('mix-qr').value || 0);
+        const curCard = Number(document.getElementById('mix-card').value || 0);
+        if (curCash + curQr + curCard === 0 && total > 0) {
+          document.getElementById('mix-cash').value = total.toFixed(2);
+        }
+        updateMixedRemaining();
+      }
+    }
+
+    function updateChangeDisplay() {
+      const { total } = getCartComputation();
+      const rec = Number(document.getElementById('pos-cash-received').value || 0);
+      const el = document.getElementById('pos-cash-change');
+      if (!rec) { el.textContent = 'Cambio: —'; return; }
+      const diff = rec - total;
+      el.textContent = diff >= 0 ? `Cambio: ${fmtMoney(diff)}` : `Falta: ${fmtMoney(Math.abs(diff))}`;
+      el.style.color = diff >= 0 ? '#4ade80' : '#f87171';
+    }
+
+    function updateMixedRemaining() {
+      const { total } = getCartComputation();
+      const c = Number(document.getElementById('mix-cash').value || 0);
+      const q = Number(document.getElementById('mix-qr').value || 0);
+      const k = Number(document.getElementById('mix-card').value || 0);
+      const rem = total - (c + q + k);
+      const el = document.getElementById('mix-remaining');
+      el.textContent = fmtMoney(rem);
+      el.style.color = Math.abs(rem) < 0.01 ? '#4ade80' : '#f59e0b';
+    }
+
+    function completeSale() {
+      if (!posState.cart.length) {
+        showToast('Agrega al menos un servicio o producto antes de cobrar.', 'error');
+        return;
+      }
+      const barber = db.barbers.find(b => b.id === posState.barberId);
+      if (!barber) {
+        showToast('Selecciona el barbero que atendió.', 'error');
+        return;
+      }
+
+      const { subtotal, discount, tip, net, total } = getCartComputation();
+      let paymentSplit = { cash: 0, qr: 0, card: 0 };
+
+      if (posState.paymentMethod === 'Efectivo') {
+        paymentSplit.cash = total;
+      } else if (posState.paymentMethod === 'QR / Transferencia') {
+        paymentSplit.qr = total;
+      } else if (posState.paymentMethod === 'Tarjeta') {
+        paymentSplit.card = total;
+      } else if (posState.paymentMethod === 'Mixto') {
+        const cash = Math.max(0, Number(document.getElementById('mix-cash').value || 0));
+        const qr = Math.max(0, Number(document.getElementById('mix-qr').value || 0));
+        const card = Math.max(0, Number(document.getElementById('mix-card').value || 0));
+        if (Math.abs((cash + qr + card) - total) > 0.05) {
+          showToast('En pago mixto, la suma debe coincidir con el total a cobrar.', 'error');
+          return;
+        }
+        paymentSplit = { cash, qr, card };
+      }
+
+      // Verificar stock y descontar productos
+      for (const item of posState.cart) {
+        if (item.catalogId && item.type === 'product') {
+          const prod = db.catalog.find(c => c.id === item.catalogId);
+          if (prod) {
+            if (Number(prod.stock) < item.qty) {
+              showToast(`Stock insuficiente para ${prod.name}`, 'error');
+              return;
+            }
+          }
+        }
+      }
+      for (const item of posState.cart) {
+        if (item.catalogId && item.type === 'product') {
+          const prod = db.catalog.find(c => c.id === item.catalogId);
+          if (prod) prod.stock = Number(prod.stock) - item.qty;
+        }
+      }
+
+      // Calcular comisiones por ítem (aplicando descuento proporcional)
+      const ratio = subtotal > 0 ? (net / subtotal) : 1;
+      let commissionTotal = 0;
+      const saleItems = posState.cart.map(item => {
+        let rate = item.type === 'product' ? Number(barber.productRate || 0) : Number(barber.serviceRate || 0);
+        if (item.commissionMode === 'custom') rate = Number(item.customRate || 0);
+        const itemNet = Number(item.price) * item.qty * ratio;
+        const itemComm = itemNet * (rate / 100);
+        commissionTotal += itemComm;
+        return {
+          catalogId: item.catalogId,
+          type: item.type,
+          name: item.name,
+          price: Number(item.price),
+          qty: item.qty,
+          commissionRate: rate
+        };
+      });
+
+      const today = todayISO(0);
+      let clientName = 'Cliente casual';
+      if (posState.clientId) {
+        const client = db.clients.find(c => c.id === posState.clientId);
+        if (client) {
+          clientName = client.name;
+          client.lastVisit = today;
+          if (posState.redeemingLoyalty) {
+            const goal = Number(db.settings.loyaltyGoal || 10);
+            client.visits = Math.max(0, Number(client.visits || 0) - goal);
+          } else {
+            client.visits = Number(client.visits || 0) + 1;
+          }
+        }
+      }
+
+      // Si viene de una cita, marcarla completada
+      if (posState.linkedApptId) {
+        const appt = db.appointments.find(a => a.id === posState.linkedApptId);
+        if (appt) appt.status = 'completada';
+      }
+
+      const sale = {
+        id: uid('sale'),
+        date: today,
+        time: nowTimeHHMM(),
+        barberId: barber.id,
+        barberName: barber.name,
+        clientId: posState.clientId || null,
+        clientName,
+        items: saleItems,
+        subtotal,
+        discount,
+        tip,
+        total,
+        paymentMethod: posState.paymentMethod,
+        paymentSplit,
+        commissionTotal: Number(commissionTotal.toFixed(2))
+      };
+
+      db.sales.unshift(sale);
+      saveDB();
+      clearCart();
+      renderPOS();
+      showToast(`✅ Cobro registrado: ${fmtMoney(total)} (${barber.name})`);
+    }
+
+    function renderPosTodayList() {
+      const today = todayISO(0);
+      const list = db.sales.filter(s => s.date === today).slice(0, 10);
+      const tbody = document.getElementById('pos-today-list');
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:20px;">Aún no hay cobros registrados hoy.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(s => `
+        <tr>
+          <td>${escapeHtml(s.time)}</td>
+          <td>${s.items.map(i => `${i.qty > 1 ? i.qty + 'x ' : ''}${escapeHtml(i.name)}`).join(', ')}</td>
+          <td><span class="badge badge-gold">${escapeHtml(s.barberName)}</span></td>
+          <td>${escapeHtml(s.clientName)}</td>
+          <td><span class="badge badge-gray">${escapeHtml(s.paymentMethod)}</span></td>
+          <td><strong style="color:var(--gold-light);">${fmtMoney(s.total)}</strong></td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-dark btn-sm" onclick="printReceipt('${s.id}')" title="Imprimir ticket">🖨️</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteSale('${s.id}')" title="Anular cobro">🗑️</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function deleteSale(saleId) {
+      const idx = db.sales.findIndex(s => s.id === saleId);
+      if (idx === -1) return;
+      const sale = db.sales[idx];
+      if (!confirm(`¿Anular este cobro de ${fmtMoney(sale.total)} (${sale.barberName})? Se restaurará el stock de productos.`)) return;
+
+      // Restaurar stock si tenía productos
+      for (const it of sale.items) {
+        if (it.catalogId && it.type === 'product') {
+          const prod = db.catalog.find(c => c.id === it.catalogId);
+          if (prod) prod.stock = Number(prod.stock || 0) + Number(it.qty || 1);
+        }
+      }
+      db.sales.splice(idx, 1);
+      saveDB();
+      if (currentView === 'pos') renderPOS();
+      if (currentView === 'caja') renderCaja();
+      showToast('Cobro anulado y stock restaurado.');
+    }
+
+    function openCustomItemModal() {
+      openModal('Agregar Servicio o Producto Libre', `
+        <div class="form-grid">
+          <div class="field">
+            <label>Nombre / Descripción</label>
+            <input type="text" id="ci-name" placeholder="Ej. Diseño / Líneas, Mascarilla negra..." />
+          </div>
+          <div class="field">
+            <label>Precio (${escapeHtml(db.settings.currency)})</label>
+            <input type="number" id="ci-price" min="0" step="0.01" value="20" />
+          </div>
+          <div class="field">
+            <label>Tipo</label>
+            <select id="ci-type">
+              <option value="service">✂️ Servicio</option>
+              <option value="product">🧴 Producto</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-dark" onclick="closeModal()">Cancelar</button>
+          <button class="btn btn-gold" onclick="confirmCustomItem()">Agregar a la cuenta</button>
+        </div>
+      `);
+    }
+
+    function confirmCustomItem() {
+      const name = document.getElementById('ci-name').value.trim();
+      const price = Number(document.getElementById('ci-price').value || 0);
+      const type = document.getElementById('ci-type').value;
+      if (!name) { showToast('Escribe un nombre.', 'error'); return; }
+      addCustomItemToCart(name, price, type);
+      closeModal();
+    }
+
+    function openQuickClientModal() {
+      openClientModal(null, true);
+    }
+
+    /* ==========================================================================
+       MÓDULO 2: CAJA Y FINANZAS
+       ========================================================================== */
+    function renderCaja() {
+      const dateInput = document.getElementById('caja-date-filter');
+      if (!dateInput.value) dateInput.value = todayISO(0);
+      const selDate = dateInput.value;
+
+      const sales = db.sales.filter(s => s.date === selDate);
+      const expenses = db.expenses.filter(e => e.date === selDate);
+
+      const totalSales = sales.reduce((a, s) => a + Number(s.total || 0), 0);
+      const totalExp = expenses.reduce((a, e) => a + Number(e.amount || 0), 0);
+      const cashSales = sales.reduce((a, s) => a + Number(s.paymentSplit?.cash || 0), 0);
+      const qrSales = sales.reduce((a, s) => a + Number(s.paymentSplit?.qr || 0), 0);
+      const cardSales = sales.reduce((a, s) => a + Number(s.paymentSplit?.card || 0), 0);
+      const cashExp = expenses.filter(e => e.method === 'Efectivo').reduce((a, e) => a + Number(e.amount || 0), 0);
+      const netCash = cashSales - cashExp;
+
+      document.getElementById('caja-kpis').innerHTML = `
+        <div class="kpi-card accent">
+          <div class="kpi-label">Ingresos (${selDate})</div>
+          <div class="kpi-value gold">${fmtMoney(totalSales)}</div>
+          <div class="kpi-sub">${sales.length} atenciones</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Gastos / Salidas</div>
+          <div class="kpi-value red">${fmtMoney(totalExp)}</div>
+          <div class="kpi-sub">${expenses.length} movimiento(s)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Efectivo Neto en Caja</div>
+          <div class="kpi-value green">${fmtMoney(netCash)}</div>
+          <div class="kpi-sub">Ingresos efec. − gastos efec.</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Balance Neto del Día</div>
+          <div class="kpi-value">${fmtMoney(totalSales - totalExp)}</div>
+          <div class="kpi-sub">Ingresos totales − gastos</div>
+        </div>
+      `;
+
+      document.getElementById('caja-payment-breakdown').innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div class="total-line"><span>💵 Efectivo</span><strong>${fmtMoney(cashSales)}</strong></div>
+          <div class="total-line"><span>📱 QR / Transferencia</span><strong>${fmtMoney(qrSales)}</strong></div>
+          <div class="total-line"><span>💳 Tarjeta</span><strong>${fmtMoney(cardSales)}</strong></div>
+          <div class="total-line grand" style="font-size:1.05rem;"><span>Total Recaudado</span><span>${fmtMoney(totalSales)}</span></div>
+        </div>
+      `;
+
+      const expEl = document.getElementById('caja-expenses-list');
+      if (!expenses.length) {
+        expEl.innerHTML = `<p style="color:var(--muted); font-size:0.88rem;">No hay gastos registrados en esta fecha.</p>`;
+      } else {
+        expEl.innerHTML = expenses.map(e => `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border-subtle); gap:8px;">
+            <div>
+              <div style="font-weight:700; font-size:0.9rem;">${escapeHtml(e.description)}</div>
+              <div style="font-size:0.76rem; color:var(--muted);">${escapeHtml(e.category)} • ${escapeHtml(e.method)} • ${escapeHtml(e.time || '')}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <strong style="color:#f87171;">-${fmtMoney(e.amount)}</strong>
+              <button class="btn btn-danger btn-sm" onclick="deleteExpense('${e.id}')">🗑️</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const sBody = document.getElementById('caja-sales-table');
+      if (!sales.length) {
+        sBody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:20px;">Sin ventas registradas en ${selDate}.</td></tr>`;
+      } else {
+        sBody.innerHTML = sales.map(s => `
+          <tr>
+            <td>${escapeHtml(s.time)}</td>
+            <td>${s.items.map(i => `${i.qty > 1 ? i.qty + 'x ' : ''}${escapeHtml(i.name)}`).join(', ')}</td>
+            <td><span class="badge badge-gold">${escapeHtml(s.barberName)}</span></td>
+            <td>${escapeHtml(s.clientName)}</td>
+            <td>
+              <span class="badge badge-gray">${escapeHtml(s.paymentMethod)}</span>
+              ${s.paymentMethod === 'Mixto' ? `<div style="font-size:0.72rem; color:var(--muted);">Ef:${s.paymentSplit.cash} | QR:${s.paymentSplit.qr} | Tar:${s.paymentSplit.card}</div>` : ''}
+            </td>
+            <td style="font-size:0.8rem;">
+              ${s.discount > 0 ? `<span style="color:#fca5a5;">-${fmtMoney(s.discount)}</span> ` : ''}
+              ${s.tip > 0 ? `<span style="color:#86efac;">+${fmtMoney(s.tip)} prop.</span>` : ''}
+              ${!s.discount && !s.tip ? '—' : ''}
+            </td>
+            <td><strong style="color:var(--gold-light);">${fmtMoney(s.total)}</strong></td>
+            <td style="white-space:nowrap;">
+              <button class="btn btn-dark btn-sm" onclick="printReceipt('${s.id}')">🖨️</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteSale('${s.id}')">🗑️</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      const cBody = document.getElementById('caja-closures-table');
+      if (!db.closures.length) {
+        cBody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:18px;">Todavía no hay cierres de caja guardados.</td></tr>`;
+      } else {
+        cBody.innerHTML = db.closures.map(cl => {
+          const diff = Number(cl.difference || 0);
+          const diffBadge = Math.abs(diff) < 0.01 ? 'badge-green' : (diff > 0 ? 'badge-blue' : 'badge-red');
+          return `
+            <tr>
+              <td><strong>${escapeHtml(cl.date)}</strong> <span style="color:var(--muted); font-size:0.8rem;">${escapeHtml(cl.time)}</span></td>
+              <td>${fmtMoney(cl.totalIncome)}</td>
+              <td>${fmtMoney(cl.totalExpenses)}</td>
+              <td>${fmtMoney(cl.expectedCash)}</td>
+              <td>${fmtMoney(cl.countedCash)}</td>
+              <td><span class="badge ${diffBadge}">${diff >= 0 ? '+' : ''}${fmtMoney(diff)}</span></td>
+              <td>${escapeHtml(cl.responsible || 'Admin')}</td>
+              <td style="white-space:nowrap;">
+                <button class="btn btn-dark btn-sm" onclick="printClosure('${cl.id}')">🖨️ Reporte</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function openExpenseModal() {
+      openModal('Registrar Gasto / Salida de Caja', `
+        <div class="form-grid">
+          <div class="field">
+            <label>Categoría</label>
+            <select id="exp-cat">
+              <option value="Insumos">Insumos (cuchillas, papel, alcohol)</option>
+              <option value="Compras">Compras / Reposición</option>
+              <option value="Servicios">Servicios (luz, agua, internet)</option>
+              <option value="Alquiler">Alquiler</option>
+              <option value="Adelanto">Adelanto a Barbero</option>
+              <option value="Otros">Otros gastos</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Monto (${escapeHtml(db.settings.currency)})</label>
+            <input type="number" id="exp-amount" min="0" step="0.01" placeholder="0.00" />
+          </div>
+          <div class="field">
+            <label>Sale de</label>
+            <select id="exp-method">
+              <option value="Efectivo">💵 Efectivo (Caja)</option>
+              <option value="QR / Transferencia">📱 QR / Transferencia</option>
+              <option value="Tarjeta">💳 Tarjeta</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Fecha</label>
+            <input type="date" id="exp-date" value="${todayISO(0)}" />
+          </div>
+        </div>
+        <div class="field" style="margin-top:10px;">
+          <label>Descripción / Detalle</label>
+          <input type="text" id="exp-desc" placeholder="Ej. Compra de 2 cajas de cuchillas" />
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-dark" onclick="closeModal()">Cancelar</button>
+          <button class="btn btn-gold" onclick="saveExpense()">Guardar Gasto</button>
+        </div>
+      `);
+    }
+
+    function saveExpense() {
+      const amount = Number(document.getElementById('exp-amount').value || 0);
+      const desc = document.getElementById('exp-desc').value.trim();
+      if (amount <= 0 || !desc) {
+        showToast('Ingresa un monto válido y una descripción.', 'error');
+        return;
+      }
+      db.expenses.unshift({
+        id: uid('exp'),
+        date: document.getElementById('exp-date').value || todayISO(0),
+        time: nowTimeHHMM(),
+        category: document.getElementById('exp-cat').value,
+        description: desc,
+        amount,
+        method: document.getElementById('exp-method').value
+      });
+      saveDB();
+      closeModal();
+      if (currentView === 'caja') renderCaja();
+      if (currentView === 'pos') renderPOS();
+      showToast(`Gasto registrado: -${fmtMoney(amount)}`);
+    }
+
+    function deleteExpense(id) {
+      if (!confirm('¿Eliminar este gasto?')) return;
+      db.expenses = db.expenses.filter(e => e.id !== id);
+      saveDB();
+      renderCaja();
+      showToast('Gasto eliminado.');
+    }
+
+    function openClosureModal() {
+      const selDate = document.getElementById('caja-date-filter').value || todayISO(0);
+      const sales = db.sales.filter(s => s.date === selDate);
+      const expenses = db.expenses.filter(e => e.date === selDate);
+      const totalIncome = sales.reduce((a, s) => a + Number(s.total || 0), 0);
+      const cashIncome = sales.reduce((a, s) => a + Number(s.paymentSplit?.cash || 0), 0);
+      const qrIncome = sales.reduce((a, s) => a + Number(s.paymentSplit?.qr || 0), 0);
+      const cardIncome = sales.reduce((a, s) => a + Number(s.paymentSplit?.card || 0), 0);
+      const totalExpenses = expenses.reduce((a, e) => a + Number(e.amount || 0), 0);
+      const cashExpenses = expenses.filter(e => e.method === 'Efectivo').reduce((a, e) => a + Number(e.amount || 0), 0);
+
+      openModal(`Cierre de Caja — ${selDate}`, `
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+          <div class="kpi-card"><div class="kpi-label">Total Ingresos</div><div class="kpi-value gold">${fmtMoney(totalIncome)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Total Gastos</div><div class="kpi-value red">${fmtMoney(totalExpenses)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">QR + Tarjeta</div><div class="kpi-value">${fmtMoney(qrIncome + cardIncome)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Efectivo Neto Ventas</div><div class="kpi-value green">${fmtMoney(cashIncome - cashExpenses)}</div></div>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Fondo inicial / Cambio en caja</label>
+            <input type="number" id="cl-float" min="0" step="0.01" value="0" oninput="recalcClosureDiff(${cashIncome - cashExpenses})" />
+          </div>
+          <div class="field">
+            <label>Efectivo físico contado al cierre</label>
+            <input type="number" id="cl-counted" min="0" step="0.01" value="${(cashIncome - cashExpenses).toFixed(2)}" oninput="recalcClosureDiff(${cashIncome - cashExpenses})" />
+          </div>
+          <div class="field">
+            <label>Responsable</label>
+            <input type="text" id="cl-resp" value="Hugo" />
+          </div>
+          <div class="field">
+            <label>Diferencia (Sobrante / Faltante)</label>
+            <div id="cl-diff-display" style="padding:11px; border-radius:10px; background:var(--bg-elev); font-weight:800; color:#4ade80;">${fmtMoney(0)}</div>
+          </div>
+        </div>
+        <div class="field" style="margin-top:10px;">
+          <label>Observaciones del cierre</label>
+          <textarea id="cl-notes" rows="2" placeholder="Opcional..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-dark" onclick="closeModal()">Cancelar</button>
+          <button class="btn btn-gold" onclick="confirmClosure('${selDate}', ${totalIncome}, ${totalExpenses}, ${cashIncome}, ${qrIncome}, ${cardIncome}, ${cashExpenses}, ${sales.length})">
+            🔒 Confirmar y Guardar Cierre
+          </button>
+        </div>
+      `);
+    }
+
+    function recalcClosureDiff(netCash) {
+      const opening = Number(document.getElementById('cl-float').value || 0);
+      const counted = Number(document.getElementById('cl-counted').value || 0);
+      const expected = opening + netCash;
+      const diff = counted - expected;
+      const el = document.getElementById('cl-diff-display');
+      el.textContent = (diff >= 0 ? '+' : '') + fmtMoney(diff);
+      el.style.color = Math.abs(diff) < 0.01 ? '#4ade80' : (diff > 0 ? '#38bdf8' : '#f87171');
+    }
+
+    function confirmClosure(date, totalIncome, totalExpenses, cashIncome, qrIncome, cardIncome, cashExpenses, salesCount) {
+      const openingFloat = Number(document.getElementById('cl-float').value || 0);
+      const countedCash = Number(document.getElementById('cl-counted').value || 0);
+      const expectedCash = openingFloat + cashIncome - cashExpenses;
+      const difference = countedCash - expectedCash;
+
+      const closure = {
+        id: uid('cl'),
+        date,
+        time: nowTimeHHMM(),
+        salesCount,
+        totalIncome,
+        totalExpenses,
+        cashIncome,
+        qrIncome,
+        cardIncome,
+        cashExpenses,
+        openingFloat,
+        expectedCash,
+        countedCash,
+        difference,
+        responsible: document.getElementById('cl-resp').value.trim() || 'Admin',
+        notes: document.getElementById('cl-notes').value.trim()
+      };
+
+      db.closures.unshift(closure);
+      saveDB();
+      closeModal();
+      renderCaja();
+      showToast('✅ Cierre de caja guardado.');
+      printClosure(closure.id);
+    }
+
+    /* ==========================================================================
+       MÓDULO 3: AGENDA / CITAS
+       ========================================================================== */
+    function renderCitas() {
+      const filter = document.getElementById('citas-filter').value;
+      const today = todayISO(0);
+      let list = db.appointments.slice();
+
+      if (filter === 'today') {
+        list = list.filter(a => a.date === today);
+      } else if (filter === 'upcoming') {
+        list = list.filter(a => a.date >= today && a.status !== 'cancelada');
+      }
+
+      list.sort((a, b) => (a.date + ' ' + a.time).localeCompare(b.date + ' ' + b.time));
+
+      const grid = document.getElementById('citas-grid');
+      if (!list.length) {
+        grid.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted); padding:28px;">No hay citas programadas en este filtro.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(a => {
+        const barber = db.barbers.find(b => b.id === a.barberId);
+        const statusBadge = {
+          pendiente: '<span class="badge badge-amber">⏳ Pendiente</span>',
+          en_silla: '<span class="badge badge-blue">💈 En silla</span>',
+          completada: '<span class="badge badge-green">✅ Cobrada</span>',
+          cancelada: '<span class="badge badge-red">✕ Cancelada</span>'
+        }[a.status] || '';
+
+        return `
+          <div class="card ${a.date === today && a.status === 'pendiente' ? 'card-gold' : ''}">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:8px;">
+              <div>
+                <div style="font-size:0.82rem; color:var(--gold-light); font-weight:700;">📅 ${escapeHtml(a.date)} • 🕒 ${escapeHtml(a.time)}</div>
+                <h4 style="font-size:1.05rem; margin-top:2px;">${escapeHtml(a.clientName)}</h4>
+                ${a.phone ? `<div style="font-size:0.8rem; color:var(--muted);">📞 ${escapeHtml(a.phone)}</div>` : ''}
+              </div>
+              ${statusBadge}
+            </div>
+            <div style="font-size:0.88rem; color:var(--text-soft); margin-bottom:8px;">
+              <div>✂️ <strong>${escapeHtml(a.serviceName || 'Servicio por definir')}</strong></div>
+              <div>💈 Barbero: <strong>${barber ? escapeHtml(barber.name) : 'Cualquiera'}</strong></div>
+              ${a.notes ? `<div style="color:var(--muted); margin-top:4px;">📝 ${escapeHtml(a.notes)}</div>` : ''}
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;">
+              ${a.status !== 'completada' && a.status !== 'cancelada' ? `
+                <button class="btn btn-gold btn-sm" onclick="chargeAppointment('${a.id}')">⚡ Cobrar ahora</button>
+                ${a.status === 'pendiente' ? `<button class="btn btn-dark btn-sm" onclick="setApptStatus('${a.id}', 'en_silla')">En silla</button>` : ''}
+                <button class="btn btn-dark btn-sm" onclick="setApptStatus('${a.id}', 'cancelada')">Cancelar</button>
+              ` : ''}
+              <button class="btn btn-danger btn-sm" onclick="deleteAppt('${a.id}')">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openApptModal() {
+      const services = db.catalog.filter(c => c.type === 'service' && c.active);
+      const barbers = db.barbers.filter(b => b.active);
+      openModal('Agendar Nueva Cita', `
+        <div class="form-grid">
+          <div class="field">
+            <label>Fecha</label>
+            <input type="date" id="ap-date" value="${todayISO(0)}" />
+          </div>
+          <div class="field">
+            <label>Hora</label>
+            <input type="time" id="ap-time" value="16:00" />
+          </div>
+          <div class="field">
+            <label>Cliente guardado (opcional)</label>
+            <select id="ap-client-id" onchange="onApptClientPick()">
+              <option value="">— Escribir nombre libre abajo —</option>
+              ${db.clients.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>Nombre del cliente</label>
+            <input type="text" id="ap-client-name" placeholder="Ej. Marcos o Cliente de paso" />
+          </div>
+          <div class="field">
+            <label>Teléfono (opcional)</label>
+            <input type="text" id="ap-phone" placeholder="Ej. 70012345" />
+          </div>
+          <div class="field">
+            <label>Barbero</label>
+            <select id="ap-barber">
+              ${barbers.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>Servicio</label>
+            <select id="ap-service">
+              ${services.map(s => `<option value="${s.id}">${escapeHtml(s.name)} (${fmtMoney(s.price)})</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="field" style="margin-top:10px;">
+          <label>Notas (opcional)</label>
+          <input type="text" id="ap-notes" placeholder="Ej. Corte para evento..." />
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-dark" onclick="closeModal()">Cancelar</button>
+          <button class="btn btn-gold" onclick="saveAppt()">Guardar Cita</button>
+        </div>
+      `);
+    }
+
+    function onApptClientPick() {
+      const cid = document.getElementById('ap-client-id').value;
+      const cl = db.clients.find(c => c.id === cid);
+      if (cl) {
+        document.getElementById('ap-client-name').value = cl.name;
+        document.getElementById('ap-phone').value = cl.phone || '';
+      }
+    }
+
+    function saveAppt() {
+      const name = document.getElementById('ap-client-name').value.trim() || 'Cliente agendado';
+      const srvId = document.getElementById('ap-service').value;
+      const srv = db.catalog.find(c => c.id === srvId);
+      db.appointments.push({
+        id: uid('appt'),
+        date: document.getElementById('ap-date').value || todayISO(0),
+        time: document.getElementById('ap-time').value || '12:00',
+        clientId: document.getElementById('ap-client-id').value || null,
+        clientName: name,
+        phone: document.getElementById('ap-phone').value.trim(),
+        barberId: document.getElementById('ap-barber').value,
+        serviceId: srvId,
+        serviceName: srv ? srv.name : 'Servicio',
+        notes: document.getElementById('ap-notes').value.trim(),
+        status: 'pendiente'
+      });
+      saveDB();
+      closeModal();
+      renderCitas();
+      showToast('📅 Cita agendada.');
+    }
+
+    function setApptStatus(id, status) {
+      const a = db.appointments.find(x => x.id === id);
+      if (!a) return;
+      a.status = status;
+      saveDB();
+      renderCitas();
+    }
+
+    function deleteAppt(id) {
+      if (!confirm('¿Eliminar esta cita?')) return;
+      db.appointments = db.appointments.filter(x => x.id !== id);
+      saveDB();
+      renderCitas();
+    }
+
+    function chargeAppointment(id) {
+      const a = db.appointments.find(x => x.id === id);
+      if (!a) return;
+      clearCart();
+      if (a.barberId) posState.barberId = a.barberId;
+      if (a.clientId) posState.clientId = a.clientId;
+      if (a.serviceId) addToCart(a.serviceId);
+      posState.linkedApptId = a.id;
+      document.getElementById('pos-appt-notice').style.display = 'flex';
+      document.getElementById('pos-appt-notice-text').textContent = `📅 Cita de ${a.clientName} (${a.time})`;
+      navigate('pos');
+      showToast('Cita cargada en Cobro Rápido.');
+    }
+
+    /* ==========================================================================
+       MÓDULO 4: CLIENTES
+       ========================================================================== */
+    function renderClientes() {
+      const q = (document.getElementById('clientes-search').value || '').toLowerCase().trim();
+      const goal = Number(db.settings.loyaltyGoal || 10);
+      const list = db.clients.filter(c =>
+        !q || c.name.toLowerCase().includes(q) || (c.phone || '').toLowerCase().includes(q)
+      );
+
+      const grid = document.getElementById('clientes-grid');
+      if (!list.length) {
+        grid.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted); padding:28px;">
+          No hay clientes guardados que coincidan. Recuerda que para clientes de paso no es obligatorio crear ficha.
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(c => {
+        const visits = Number(c.visits || 0);
+        const pct = Math.min(100, Math.round((visits / goal) * 100));
+        const historyCount = db.sales.filter(s => s.clientId === c.id).length;
+        return `
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div>
+                <h4 style="font-size:1.05rem;">${escapeHtml(c.name)}</h4>
+                <div style="font-size:0.82rem; color:var(--muted);">
+                  ${c.phone ? `📞 ${escapeHtml(c.phone)}` : 'Sin teléfono'} • Última visita: ${c.lastVisit || '—'}
+                </div>
+              </div>
+              <span class="badge ${visits >= goal ? 'badge-gold' : 'badge-gray'}">
+                ${visits >= goal ? '🎁 ¡Premio listo!' : `${visits}/${goal}`}
+              </span>
+            </div>
+
+            <div class="loyalty-bar"><div class="loyalty-fill" style="width:${pct}%;"></div></div>
+
+            ${c.notes ? `<div style="margin-top:10px; font-size:0.85rem; color:var(--text-soft); background:var(--bg-elev); padding:9px; border-radius:9px;">📝 ${escapeHtml(c.notes)}</div>` : ''}
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; gap:6px; flex-wrap:wrap;">
+              <span style="font-size:0.78rem; color:var(--muted);">Tickets en historial: ${historyCount}</span>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-outline-gold btn-sm" onclick="startSaleForClient('${c.id}')">⚡ Cobrar</button>
+                <button class="btn btn-dark btn-sm" onclick="viewClientHistory('${c.id}')">📜 Historial</button>
+                <button class="btn btn-dark btn-sm" onclick="openClientModal('${c.id}')">✏️</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteClient('${c.id}')">🗑️</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function startSaleForClient(clientId) {
+      posState.clientId = clientId;
+      navigate('pos');
+    }
+
+    function viewClientHistory(clientId) {
+      const c = db.clients.find(x => x.id === clientId);
+      if (!c) return;
+      const sales = db.sales.filter(s => s.clientId === clientId);
+      const html = !sales.length
+        ? `<p style="color:var(--muted);">Aún no hay cobros registrados vinculados a este cliente.</p>`
+        : `<div class="table-wrap"><table>
+            <thead><tr><th>Fecha</th><th>Servicios</th><th>Barbero</th><th>Total</th></tr></thead>
+            <tbody>
+              ${sales.map(s => `<tr>
+                <td>${s.date} ${s.time}</td>
+                <td>${s.items.map(i => escapeHtml(i.name)).join(', ')}</td>
+                <td>${escapeHtml(s.barberName)}</td>
+                <td><strong>${fmtMoney(s.total)}</strong></td>
+              </tr>`).join('')}
+            </tbody>
+          </table></div>`;
+      openModal(`Historial de ${escapeHtml(c.name)}`, html);
+    }
+
+    function openClientModal(clientId = null, autoSelectInPos = false) {
+      const c = clientId ? db.clients.find(x => x.id === clientId) : null;
+      openModal(c ? 'Editar Cliente' : 'Nuevo Cliente Frecuente', `
+        <div class="form-grid">
+          <div class="field">
+            <label>Nombre completo *</label>
+            <input type="text" id="clm-name" value="${c ? escapeHtml(c.name) : ''}" placeholder="Ej. Juan Pérez" />
+          </div>
+          <div class="field">
+            <label>Teléfono / WhatsApp (opcional)</label>
+            <input type="text" id="clm-phone" value="${c ? escapeHtml(c.phone || '') : ''}" placeholder="Opcional" />
+          </div>
+          <div class="field">
+            <label>Visitas acumuladas (Fidelidad)</label>
+            <input type="number" id="clm-visits" min="0" value="${c ? Number(c.visits || 0) : 0}" />
+          </div>
+        </div>
+        <div class="field" style="margin-top:10px;">
+          <label>Preferencias de corte / alergias / notas</label>
+          <textarea id="clm-notes" rows="3" placeholder="Ej. Mid fade #0.5, tijera arriba, barba perfilada...">${c ? escapeHtml(c.notes || '') : ''}</textarea>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-dark" onclick="closeModal()">Cancelar</button>
+          <button class="btn btn-gold" onclick="saveClient('${clientId || ''}', ${autoSelectInPos})">Guardar Cliente</button>
+        </div>
+      `);
+    }
+
+    function saveClient(clientId, autoSelectInPos) {
+      const name = document.getElementById('clm-name').value.trim();
+      if (!name) { showToast('El nombre es obligatorio.', 'error'); return; }
+      const data = {
+        name,
+        phone: document.getElementById('clm-phone').value.trim(),
+        visits: Math.max(0, Number(document.getElementById('clm-visits').value || 0)),
+        notes: document.getElementById('clm-notes').value.trim()
+      };
+
+      let savedId = clientId;
+      if (clientId) {
+        const c = db.clients.find(x => x.id === clientId);
+        if (c) Object.assign(c, data);
+      } else {
+        savedId = uid('cli');
+        db.clients.push({ id: savedId, lastVisit: '—', ...data });
+      }
+      saveDB();
+      closeModal();
+      if (autoSelectInPos) {
+        posState.clientId = savedId;
+        renderPOS();
+      } else {
+        renderClientes();
+      }
+      showToast('Cliente guardado.');
+    }
+
+    function deleteClient(id) {
+      if (!confirm('¿Eliminar ficha de este cliente? Las ventas históricas no se borrarán.')) return;
+      db.clients = db.clients.filter(c => c.id !== id);
+      saveDB();
+      renderClientes();
+    }
+
+    /* ==========================================================================
+       MÓDULO 5: BARBEROS Y COMISIONES
+       ========================================================================== */
+    function onCommPeriodChange() {
+      const p = document.getElementById('comm-period').value;
+      const showCustom = p === 'custom';
+      document.getElementById('comm-from').style.display = showCustom ? 'inline-block' : 'none';
+      document.getElementById('comm-to').style.display = showCustom ? 'inline-block' : 'none';
+      if (showCustom) {
+        if (!document.getElementById('comm-from').value) document.getElementById('comm-from').value = todayISO(-7);
+        if (!document.getElementById('comm-to').value) document.getElementById('comm-to').value = todayISO(0);
+      }
+      renderComisiones();
+    }
+
+    function getCommDateRange() {
+      const p = document.getElementById('comm-period').value;
+      const today = todayISO(0);
+      if (p === 'today') return { from: today, to: today };
+      if (p === 'week') {
+        const d = new Date();
+        const day = d.getDay() || 7; // lunes=1..domingo=7
+        d.setDate(d.getDate() - (day - 1));
+        const from = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        return { from, to: today };
+      }
+      if (p === 'month') {
+        const d = new Date();
+        const from = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-01`;
+        return { from, to: today };
+      }
+      return {
+        from: document.getElementById('comm-from').value || today,
+        to: document.getElementById('comm-to').value || today
+      };
+    }
+
+    function computeCommissionsData() {
+      const { from, to } = getCommDateRange();
+      const sales = db.sales.filter(s => s.date >= from && s.date <= to);
+      const rows = db.barbers.map(b => {
+        const bSales = sales.filter(s => s.barberId === b.id);
+        let svcRev = 0, prodRev = 0, comm = 0, tips = 0;
+        for (const s of bSales) {
+          const ratio = s.subtotal > 0 ? (Math.max(0, s.subtotal - (s.discount || 0)) / s.subtotal) : 1;
+          tips += Number(s.tip || 0);
+          comm += Number(s.commissionTotal || 0);
+          for (const it of s.items) {
+            const val = Number(it.price) * Number(it.qty) * ratio;
+            if (it.type === 'product') prodRev += val;
+            else svcRev += val;
+          }
+        }
+        return {
+          barber: b,
+          count: bSales.length,
+          svcRev,
+          prodRev,
+          comm,
+          tips,
+          totalPay: comm + tips
+        };
+      });
+      return { from, to, rows };
+    }
+
+    function renderComisiones() {
+      const { rows } = computeCommissionsData();
+      const tbody = document.getElementById('comm-table-body');
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td><strong>💈 ${escapeHtml(r.barber.name)}</strong> <span style="color:var(--muted); font-size:0.78rem;">${escapeHtml(r.barber.role || '')}</span></td>
+          <td>${r.count}</td>
+          <td>${fmtMoney(r.svcRev)}</td>
+          <td>${fmtMoney(r.prodRev)}</td>
+          <td>${fmtMoney(r.comm)}</td>
+          <td style="color:#86efac;">+${fmtMoney(r.tips)}</td>
+          <td><strong style="color:var(--gold-light); font-size:1rem;">${fmtMoney(r.totalPay)}</strong></td>
+          <td><span class="badge badge-gray">${r.barber.serviceRate}% serv / ${r.barber.productRate}% prod</span></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('barbers-grid').innerHTML = db.barbers.map(b => `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <div>
+              <h4>💈 ${escapeHtml(b.name)}</h4>
+              <div style="font-size:0.82rem; color:var(--muted);">${escapeHtml(b.role || 'Barbero')}</div>
+            </div>
+            <span class="badge ${b.active ? 'badge-green' : 'badge-red'}">${b.active ? 'Activo' : 'Inactivo'}</span>
+          </div>
+          <div style="font-size:0.86rem; color:var(--text-soft);">
+            Comisión Servicios: <strong>${b.serviceRate}%</strong> • Productos: <strong>${b.productRate}%</strong>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:12px;">
+            <button class="btn btn-dark btn-sm" onclick="openBarberModal('${b.id}')">✏️ Editar</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteBarber('${b.id}')">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openBarberModal(barberId = null) {
+      const b = barberId ? db.barbers.find(x => x.id === barberId) : null;
+      openModal(b ? 'Editar Barbero' : 'Agregar Barbero / Estilista', `
+        <div class="form-grid">
+          <div class="field">
+            <label>Nombre *</label>
+            <input type="text" id="bm-name" value="${b ? escapeHtml(b.name) : ''}" placeholder="Ej. Mateo" />
+          </div>
+          <div class="field">
+            <label>Rol / Especialidad</label>
+            <input type="text" id="bm-role" value="${b ? escapeHtml(b.role || '') : 'Barbero'}" />
+          </div>
+          <div class="field">
+            <label>% Comisión en Servicios</label>
+            <input type="number" id="bm-srate" min="0" max="100" value="${b ? b.serviceRate : 50}" />
+          </div>
+          <div class="field">
+            <label>% Comisión en Productos</label>
+            <input type="number" id="bm-prate" min="0" max="100" value="${b ? b.productRate : 10}" />
+          </div>
+        </div>
+        <div style="margin-top:10px; display:flex; align-items:center; gap:8px;">
+          <input type="checkbox" id="bm-active" style="width:auto;" ${!b || b.active ? 'checked' : ''} />
+          <label for="bm-active">Activo para atención y cobros</label>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-dark" onclick="closeModal()">Cancelar</button>
+          <button class="btn btn-gold" onclick="saveBarber('${barberId || ''}')">Guardar</button>
+        </div>
+      `);
+    }
+
+    function saveBarber(barberId) {
+      const name = document.getElementById('bm-name').value.trim();
+      if (!name) { showToast('Ingresa el nombre del barbero.', 'error'); return; }
+      const data = {
+        name,
+        role: document.getElementById('bm-role').value.trim() || 'Barbero',
+        serviceRate: Math.max(0, Math.min(100, Number(document.getElementById('bm-srate').value || 0))),
+        productRate: Math.max(0, Math.min(100, Number(document.getElementById('bm-prate').value || 0))),
+        active: document.getElementById('bm-active').checked
+      };
+      if (barberId) {
+        const b = db.barbers.find(x => x.id === barberId);
+        if (b) Object.assign(b, data);
+      } else {
+        db.barbers.push({ id: uid('bar'), ...data });
+      }
+      saveDB();
+      closeModal();
+      renderComisiones();
+      showToast('Barbero guardado.');
+    }
+
+    function deleteBarber(id) {
+      if (db.barbers.length <= 1) { showToast('Debe existir al menos un barbero.', 'error'); return; }
+      if (!confirm('¿Eliminar este barbero?')) return;
+      db.barbers = db.barbers.filter(b => b.id !== id);
+      saveDB();
+      renderComisiones();
+    }
+
+    /* ==========================================================================
+       MÓDULO 6: CATÁLOGO DE SERVICIOS Y PRODUCTOS
+       ========================================================================== */
+    function renderCatalogo() {
+      const services = db.catalog.filter(c => c.type === 'service');
+      const products = db.catalog.filter(c => c.type === 'product');
+
+      document.getElementById('catalog-services-body').innerHTML = services.map(s => `
+        <tr>
+          <td><strong>${escapeHtml(s.name)}</strong></td>
+          <td>${escapeHtml(s.category || 'General')}</td>
+          <td><strong style="color:var(--gold-light);">${fmtMoney(s.price)}</strong></td>
+          <td>${s.duration || 30} min</td>
+          <td>${s.commissionMode === 'custom' ? `<span class="badge badge-gold">${s.customRate}% fijo</span>` : '<span class="badge badge-gray">% del barbero</span>'}</td>
+          <td><span class="badge ${s.active ? 'badge-green' : 'badge-red'}">${s.active ? 'Activo' : 'Oculto'}</span></td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-dark btn-sm" onclick="openCatalogModal('service', '${s.id}')">✏️</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteCatalogItem('${s.id}')">🗑️</button>
+          </td>
+        </tr>
+      `).join('');
+
+      document.getElementById('catalog-products-body').innerHTML = products.map(p => `
+        <tr>
+          <td><strong>${escapeHtml(p.name)}</strong></td>
+          <td><strong style="color:var(--gold-light);">${fmtMoney(p.price)}</strong></td>
+          <td>${fmtMoney(p.cost || 0)}</td>
+          <td><span class="badge ${Number(p.stock) <= Number(p.minStock) ? 'badge-red' : 'badge-gray'}">${p.stock} u.</span></td>
+          <td>${p.commissionMode === 'custom' ? `${p.customRate}% fijo` : '% del barbero'}</td>
+          <td><span class="badge ${p.active ? 'badge-green' : 'badge-red'}">${p.active ? 'Activo' : 'Oculto'}</span></td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-dark btn-sm" onclick="openCatalogModal('product', '${p.id}')">✏️</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteCatalogItem('${p.id}')">🗑️</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openCatalogModal(type, itemId = null) {
+      const item = itemId ? db.catalog.find(c => c.id === itemId) : null;
+      const isProd = type === 'product';
+      openModal(item ? `Editar ${isProd ? 'Producto' : 'Servicio'}` : `Nuevo ${isProd ? 'Producto' : 'Servicio'}`, `
+        <div class="form-grid">
+          <div class="field">
+            <label>Nombre *</label>
+            <input type="text" id="cat-name" value="${item ? escapeHtml(item.name) : ''}" placeholder="${isProd ? 'Ej. Cera Mate' : 'Ej. Fade / Degradado'}" />
+          </div>
+          <div class="field">
+            <label>Categoría</label>
+            <input type="text" id="cat-cat" value="${item ? escapeHtml(item.category || '') : (isProd ? 'Reventa' : 'Cabello')}" />
+          </div>
+          <div class="field">
+            <label>Precio de Venta (${escapeHtml(db.settings.currency)})</label>
+            <input type="number" id="cat-price" min="0" step="0.01" value="${item ? item.price : 35}" />
+          </div>
+          ${isProd ? `
+            <div class="field"><label>Costo Unitario</label><input type="number" id="cat-cost" min="0" step="0.01" value="${item ? (item.cost || 0) : 15}" /></div>
+            <div class="field"><label>Stock Actual</label><input type="number" id="cat-stock" min="0" value="${item ? (item.stock || 0) : 10}" /></div>
+            <div class="field"><label>Stock Mínimo (alerta)</label><input type="number" id="cat-min" min="0" value="${item ? (item.minStock || 3) : 3}" /></div>
+          ` : `
+            <div class="field"><label>Duración estimada (min)</label><input type="number" id="cat-dur" min="5" value="${item ? (item.duration || 30) : 30}" /></div>
+          `}
+          <div class="field">
+            <label>Regla de Comisión</label>
+            <select id="cat-comm-mode" onchange="document.getElementById('cat-custom-wrap').style.display=this.value==='custom'?'block':'none';">
+              <option value="barber" ${!item || item.commissionMode !== 'custom' ? 'selected' : ''}>Usar % por defecto del barbero</option>
+              <option value="custom" ${item && item.commissionMode === 'custom' ? 'selected' : ''}>Porcentaje personalizado</option>
+            </select>
+          </div>
+          <div class="field" id="cat-custom-wrap" style="display:${item && item.commissionMode === 'custom' ? 'block' : 'none'};">
+            <label>% Comisión Personalizada</label>
+            <input type="number" id="cat-comm-rate" min="0" max="100" value="${item ? (item.customRate || 50) : 50}" />
+          </div>
+        </div>
+        <div style="margin-top:10px; display:flex; align-items:center; gap:8px;">
+          <input type="checkbox" id="cat-active" style="width:auto;" ${!item || item.active ? 'checked' : ''} />
+          <label for="cat-active">Disponible en Cobro Rápido</label>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-dark" onclick="closeModal()">Cancelar</button>
+          <button class="btn btn-gold" onclick="saveCatalogItem('${type}', '${itemId || ''}')">Guardar</button>
+        </div>
+      `);
+    }
+
+    function saveCatalogItem(type, itemId) {
+      const name = document.getElementById('cat-name').value.trim();
+      if (!name) { showToast('El nombre es obligatorio.', 'error'); return; }
+      const isProd = type === 'product';
+      const data = {
+        type,
+        name,
+        category: document.getElementById('cat-cat').value.trim() || (isProd ? 'Reventa' : 'General'),
+        price: Math.max(0, Number(document.getElementById('cat-price').value || 0)),
+        commissionMode: document.getElementById('cat-comm-mode').value,
+        customRate: Math.max(0, Math.min(100, Number(document.getElementById('cat-comm-rate').value || 0))),
+        active: document.getElementById('cat-active').checked
+      };
+      if (isProd) {
+        data.cost = Math.max(0, Number(document.getElementById('cat-cost').value || 0));
+        data.stock = Math.max(0, Number(document.getElementById('cat-stock').value || 0));
+        data.minStock = Math.max(0, Number(document.getElementById('cat-min').value || 0));
+      } else {
+        data.duration = Math.max(5, Number(document.getElementById('cat-dur').value || 30));
+      }
+
+      if (itemId) {
+        const idx = db.catalog.findIndex(c => c.id === itemId);
+        if (idx !== -1) db.catalog[idx] = { ...db.catalog[idx], ...data };
+      } else {
+        db.catalog.push({ id: uid(isProd ? 'p' : 's'), ...data });
+      }
+      saveDB();
+      closeModal();
+      if (currentView === 'catalogo') renderCatalogo();
+      if (currentView === 'inventario') renderInventario();
+      showToast('Catálogo actualizado.');
+    }
+
+    function deleteCatalogItem(id) {
+      if (!confirm('¿Eliminar este ítem del catálogo?')) return;
+      db.catalog = db.catalog.filter(c => c.id !== id);
+      saveDB();
+      renderCatalogo();
+    }
+
+    /* ==========================================================================
+       MÓDULO 7: INVENTARIO (REVENTA + INSUMOS)
+       ========================================================================== */
+    let invOnlyLow = false;
+
+    function toggleInvLowFilter() {
+      invOnlyLow = !invOnlyLow;
+      document.getElementById('btn-inv-low').classList.toggle('btn-gold', invOnlyLow);
+      document.getElementById('btn-inv-low').classList.toggle('btn-dark', !invOnlyLow);
+      renderInventario();
+    }
+
+    function renderInventario() {
+      const products = db.catalog.filter(c => c.type === 'product').map(p => ({
+        id: p.id, source: 'catalog', name: p.name, kind: 'Reventa', stock: Number(p.stock || 0), minStock: Number(p.minStock || 0), unit: 'u.'
+      }));
+      const sups = db.supplies.map(s => ({
+        id: s.id, source: 'supply', name: s.name, kind: 'Insumo', stock: Number(s.stock || 0), minStock: Number(s.minStock || 0), unit: s.unit || 'u.'
+      }));
+
+      let all = [...products, ...sups];
+      const lowCount = all.filter(x => x.stock <= x.minStock).length;
+
+      document.getElementById('inv-kpis').innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">Total Artículos</div><div class="kpi-value">${all.length}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Productos Reventa</div><div class="kpi-value gold">${products.length}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Insumos Barbería</div><div class="kpi-value">${sups.length}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Alertas Stock Bajo</div><div class="kpi-value ${lowCount > 0 ? 'red' : 'green'}">${lowCount}</div></div>
+      `;
+
+      if (invOnlyLow) all = all.filter(x => x.stock <= x.minStock);
+
+      const tbody = document.getElementById('inv-table-body');
+      if (!all.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:20px;">No hay artículos en este filtro.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = all.map(x => {
+        const isLow = x.stock <= x.minStock;
+        return `
+          <tr>
+            <td><strong>${escapeHtml(x.name)}</strong></td>
+            <td><span class="badge ${x.kind === 'Reventa' ? 'badge-gold' : 'badge-blue'}">${x.kind}</span></td>
+            <td><strong>${x.stock}</strong> ${escapeHtml(x.unit)}</td>
+            <td>${x.minStock} ${escapeHtml(x.unit)}</td>
+            <td>${isLow ? '<span class="badge badge-red">⚠️ Stock bajo</span>' : '<span class="badge badge-green">✓ OK</span>'}</td>
+            <td style="white-space:nowrap;">
+              <button class="btn btn-dark btn-sm" onclick="adjustStock('${x.source}', '${x.id}', -1)">−1</button>
+              <button class="btn btn-dark btn-sm" onclick="adjustStock('${x.source}', '${x.id}', 1)">+1</button>
+              <button class="btn btn-outline-gold btn-sm" onclick="adjustStock('${x.source}', '${x.id}', 5)">+5</button>
+            </td>
+            <td>
+              ${x.source === 'supply' ? `<button class="btn btn-danger btn-sm" onclick="deleteSupply('${x.id}')">🗑️</button>` : `<button class="btn btn-dark btn-sm" onclick="openCatalogModal('product', '${x.id}')">✏️</button>`}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function adjustStock(source, id, delta) {
+      if (source === 'catalog') {
+        const p = db.catalog.find(c => c.id === id);
+        if (p) p.stock = Math.max(0, Number(p.stock || 0) + delta);
+      } else {
+        const s = db.supplies.find(x => x.id === id);
+        if (s) s.stock = Math.max(0, Number(s.stock || 0) + delta);
+      }
+      saveDB();
+      renderInventario();
+    }
+
+    function openInventoryModal() {
+      openModal('Agregar Insumo de Barbería', `
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
+          Para productos que se venden al público usa "Catálogo → Nuevo Producto". Aquí registras insumos internos (cuchillas, papel cuello, tintes, alcohol, etc.).
+        </p>
+        <div class="form-grid">
+          <div class="field"><label>Nombre del insumo *</label><input type="text" id="sup-name" placeholder="Ej. Tinte Negro 60ml" /></div>
+          <div class="field"><label>Unidad</label><input type="text" id="sup-unit" value="unidades" /></div>
+          <div class="field"><label>Stock actual</label><input type="number" id="sup-stock" min="0" value="5" /></div>
+          <div class="field"><label>Mínimo para alerta</label><input type="number" id="sup-min" min="0" value="2" /></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-dark" onclick="closeModal()">Cancelar</button>
+          <button class="btn btn-gold" onclick="saveSupply()">Guardar Insumo</button>
+        </div>
+      `);
+    }
+
+    function saveSupply() {
+      const name = document.getElementById('sup-name').value.trim();
+      if (!name) { showToast('Ingresa el nombre del insumo.', 'error'); return; }
+      db.supplies.push({
+        id: uid('sup'),
+        name,
+        category: 'Insumo',
+        unit: document.getElementById('sup-unit').value.trim() || 'u.',
+        stock: Math.max(0, Number(document.getElementById('sup-stock').value || 0)),
+        minStock: Math.max(0, Number(document.getElementById('sup-min').value || 0))
+      });
+      saveDB();
+      closeModal();
+      renderInventario();
+      showToast('Insumo agregado.');
+    }
+
+    function deleteSupply(id) {
+      if (!confirm('¿Eliminar este insumo?')) return;
+      db.supplies = db.supplies.filter(s => s.id !== id);
+      saveDB();
+      renderInventario();
+    }
+
+    /* ==========================================================================
+       MÓDULO 8: AJUSTES Y RESPALDOS (JSON / CSV / LOGO)
+       ========================================================================== */
+    function renderAjustes() {
+      document.getElementById('set-biz-name').value = db.settings.businessName || "HUGO'S";
+      document.getElementById('set-biz-sub').value = db.settings.subtitle || 'Barbería & Peluquería';
+      document.getElementById('set-biz-contact').value = db.settings.contact || '';
+      document.getElementById('set-currency').value = db.settings.currency || 'Bs.';
+      document.getElementById('set-loyalty-goal').value = db.settings.loyaltyGoal || 10;
+      document.getElementById('set-pin').value = db.settings.pin || '';
+      document.getElementById('set-show-splash').checked = db.settings.showSplash !== false;
+    }
+
+    function saveSettings() {
+      db.settings.businessName = document.getElementById('set-biz-name').value.trim() || "HUGO'S";
+      db.settings.subtitle = document.getElementById('set-biz-sub').value.trim() || 'Barbería & Peluquería';
+      db.settings.contact = document.getElementById('set-biz-contact').value.trim();
+      db.settings.currency = document.getElementById('set-currency').value.trim() || 'Bs.';
+      db.settings.loyaltyGoal = Math.max(1, Number(document.getElementById('set-loyalty-goal').value || 10));
+      db.settings.pin = document.getElementById('set-pin').value.trim();
+      db.settings.showSplash = document.getElementById('set-show-splash').checked;
+      saveDB();
+      applyBranding();
+      showToast('✅ Ajustes guardados.');
+    }
+
+    function handleLogoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        db.settings.logoDataUrl = e.target.result;
+        saveDB();
+        applyBranding();
+        showToast('🖼️ Logotipo actualizado en toda la app.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetDefaultLogo() {
+      db.settings.logoDataUrl = '';
+      saveDB();
+      applyBranding();
+      showToast('Logotipo restaurado al emblema clásico.');
+    }
+
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 150);
+    }
+
+    function exportJSON() {
+      const filename = `hugos-respaldo-${todayISO(0)}.json`;
+      downloadFile(filename, JSON.stringify(db, null, 2), 'application/json');
+      showToast('⬇️ Respaldo JSON descargado.');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.barbers) || !Array.isArray(parsed.catalog)) {
+            throw new Error('Formato inválido');
+          }
+          if (!confirm('¿Restaurar este respaldo? Reemplazará los datos actuales del navegador.')) return;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+          db = loadDB();
+          applyBranding();
+          refreshGlobalIndicators();
+          navigate(currentView);
+          showToast('✅ Respaldo restaurado correctamente.');
+        } catch (err) {
+          showToast('El archivo JSON no corresponde a un respaldo válido de Hugo\'s.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function toCSV(headers, rows) {
+      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      return '\uFEFF' + [headers.map(esc).join(','), ...rows.map(r => r.map(esc).join(','))].join('\r\n');
+    }
+
+    function exportSalesCSV() {
+      const headers = ['Fecha', 'Hora', 'Barbero', 'Cliente', 'Detalle', 'Subtotal', 'Descuento', 'Propina', 'Total', 'Metodo Pago', 'Efectivo', 'QR', 'Tarjeta', 'Comision Barbero'];
+      const rows = db.sales.map(s => [
+        s.date, s.time, s.barberName, s.clientName,
+        s.items.map(i => `${i.qty}x ${i.name}`).join(' | '),
+        s.subtotal, s.discount, s.tip, s.total, s.paymentMethod,
+        s.paymentSplit?.cash || 0, s.paymentSplit?.qr || 0, s.paymentSplit?.card || 0,
+        s.commissionTotal || 0
+      ]);
+      downloadFile(`hugos-ventas-${todayISO(0)}.csv`, toCSV(headers, rows), 'text/csv;charset=utf-8;');
+      showToast('📄 CSV de ventas exportado.');
+    }
+
+    function exportExpensesCSV() {
+      const headers = ['Fecha', 'Hora', 'Categoria', 'Descripcion', 'Metodo', 'Monto'];
+      const rows = db.expenses.map(e => [e.date, e.time, e.category, e.description, e.method, e.amount]);
+      downloadFile(`hugos-gastos-${todayISO(0)}.csv`, toCSV(headers, rows), 'text/csv;charset=utf-8;');
+      showToast('📄 CSV de gastos exportado.');
+    }
+
+    function exportClientsCSV() {
+      const headers = ['Nombre', 'Telefono', 'Visitas', 'Ultima Visita', 'Notas'];
+      const rows = db.clients.map(c => [c.name, c.phone, c.visits, c.lastVisit, c.notes]);
+      downloadFile(`hugos-clientes-${todayISO(0)}.csv`, toCSV(headers, rows), 'text/csv;charset=utf-8;');
+      showToast('📄 CSV de clientes exportado.');
+    }
+
+    function exportInventoryCSV() {
+      const headers = ['Nombre', 'Tipo', 'Stock Actual', 'Minimo Alerta', 'Precio Venta'];
+      const rows = [
+        ...db.catalog.filter(c => c.type === 'product').map(p => [p.name, 'Reventa', p.stock, p.minStock, p.price]),
+        ...db.supplies.map(s => [s.name, 'Insumo', s.stock, s.minStock, 0])
+      ];
+      downloadFile(`hugos-inventario-${todayISO(0)}.csv`, toCSV(headers, rows), 'text/csv;charset=utf-8;');
+      showToast('📄 CSV de inventario exportado.');
+    }
+
+    function clearTransactionsOnly() {
+      if (!confirm('¿Borrar todas las ventas, gastos, citas y cierres de prueba? Se conservarán tus barberos, catálogo, ajustes y logo.')) return;
+      db.sales = [];
+      db.expenses = [];
+      db.appointments = [];
+      db.closures = [];
+      db.clients = [];
+      saveDB();
+      refreshGlobalIndicators();
+      showToast('🧽 Movimientos limpiados. ¡Listo para usar en tu barbería!');
+    }
+
+    function restoreDemoData() {
+      if (!confirm('¿Restaurar los datos de ejemplo iniciales? Esto reemplazará los datos actuales.')) return;
+      const logo = db.settings.logoDataUrl;
+      db = createDemoData();
+      if (logo) db.settings.logoDataUrl = logo;
+      saveDB();
+      applyBranding();
+      navigate('pos');
+      showToast('🔄 Datos de ejemplo restaurados.');
+    }
+
+    function hardResetAll() {
+      if (!confirm('⚠️ ¿Borrar absolutamente TODO y reiniciar desde cero?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      db = loadDB();
+      applyBranding();
+      navigate('pos');
+      showToast('Sistema reiniciado.');
+    }
+
+    /* ==========================================================================
+       IMPRESIÓN DE TICKETS, CIERRES Y COMISIONES
+       ========================================================================== */
+    function printReceipt(saleId) {
+      const s = db.sales.find(x => x.id === saleId);
+      if (!s) return;
+      const area = document.getElementById('print-area');
+      area.innerHTML = `
+        <div style="max-width:340px; margin:0 auto;">
+          <div class="print-header">
+            <img src="${getLogoUrl()}" class="print-logo" />
+            <div>
+              <h2 style="margin:0;">${escapeHtml(db.settings.businessName)}</h2>
+              <div style="font-size:12px;">${escapeHtml(db.settings.subtitle)}</div>
+              <div style="font-size:11px;">${escapeHtml(db.settings.contact)}</div>
+            </div>
+          </div>
+          <p><strong>Fecha:</strong> ${s.date} ${s.time}<br/>
+          <strong>Barbero:</strong> ${escapeHtml(s.barberName)}<br/>
+          <strong>Cliente:</strong> ${escapeHtml(s.clientName)}<br/>
+          <strong>Pago:</strong> ${escapeHtml(s.paymentMethod)}</p>
+          <table>
+            <thead><tr><th>Detalle</th><th>Cant</th><th>Importe</th></tr></thead>
+            <tbody>
+              ${s.items.map(i => `<tr><td>${escapeHtml(i.name)}</td><td>${i.qty}</td><td>${fmtMoney(i.price * i.qty)}</td></tr>`).join('')}
+            </tbody>
+          </table>
+          <div style="margin-top:10px; text-align:right; font-size:14px;">
+            <div>Subtotal: ${fmtMoney(s.subtotal)}</div>
+            ${s.discount > 0 ? `<div>Descuento: -${fmtMoney(s.discount)}</div>` : ''}
+            ${s.tip > 0 ? `<div>Propina: +${fmtMoney(s.tip)}</div>` : ''}
+            <h3 style="margin-top:6px;">TOTAL: ${fmtMoney(s.total)}</h3>
+          </div>
+          <p style="text-align:center; margin-top:16px; font-size:12px;">¡Gracias por tu preferencia en ${escapeHtml(db.settings.businessName)}!</p>
+        </div>
+      `;
+      window.print();
+    }
+
+    function printClosure(closureId) {
+      const cl = db.closures.find(c => c.id === closureId);
+      if (!cl) return;
+      const area = document.getElementById('print-area');
+      area.innerHTML = `
+        <div class="print-header">
+          <img src="${getLogoUrl()}" class="print-logo" />
+          <div>
+            <h2 style="margin:0;">${escapeHtml(db.settings.businessName)} — Cierre de Caja</h2>
+            <div>${escapeHtml(db.settings.subtitle)} • ${escapeHtml(db.settings.contact)}</div>
+            <div>Fecha: <strong>${cl.date}</strong> • Hora: ${cl.time} • Responsable: ${escapeHtml(cl.responsible)}</div>
+          </div>
+        </div>
+        <table>
+          <tbody>
+            <tr><th>Cantidad de atenciones</th><td>${cl.salesCount}</td></tr>
+            <tr><th>Ingresos en Efectivo</th><td>${fmtMoney(cl.cashIncome)}</td></tr>
+            <tr><th>Ingresos por QR / Transferencia</th><td>${fmtMoney(cl.qrIncome)}</td></tr>
+            <tr><th>Ingresos por Tarjeta</th><td>${fmtMoney(cl.cardIncome)}</td></tr>
+            <tr><th>Total Ingresos Brutos</th><td><strong>${fmtMoney(cl.totalIncome)}</strong></td></tr>
+            <tr><th>Total Gastos del Día</th><td>${fmtMoney(cl.totalExpenses)} (Efectivo: ${fmtMoney(cl.cashExpenses)})</td></tr>
+            <tr><th>Fondo Inicial</th><td>${fmtMoney(cl.openingFloat)}</td></tr>
+            <tr><th>Efectivo Esperado en Caja</th><td>${fmtMoney(cl.expectedCash)}</td></tr>
+            <tr><th>Efectivo Físico Contado</th><td><strong>${fmtMoney(cl.countedCash)}</strong></td></tr>
+            <tr><th>Diferencia (Sobrante / Faltante)</th><td><strong>${cl.difference >= 0 ? '+' : ''}${fmtMoney(cl.difference)}</strong></td></tr>
+          </tbody>
+        </table>
+        ${cl.notes ? `<p style="margin-top:12px;"><strong>Observaciones:</strong> ${escapeHtml(cl.notes)}</p>` : ''}
+      `;
+      window.print();
+    }
+
+    function printCommissionsReport() {
+      const { from, to, rows } = computeCommissionsData();
+      const area = document.getElementById('print-area');
+      area.innerHTML = `
+        <div class="print-header">
+          <img src="${getLogoUrl()}" class="print-logo" />
+          <div>
+            <h2 style="margin:0;">${escapeHtml(db.settings.businessName)} — Reporte de Comisiones</h2>
+            <div>Período: <strong>${from}</strong> al <strong>${to}</strong></div>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Barbero</th><th>Atenciones</th><th>Servicios</th><th>Productos</th><th>Comisión</th><th>Propinas</th><th>Total a Pagar</th></tr></thead>
+          <tbody>
+            ${rows.map(r => `<tr>
+              <td>${escapeHtml(r.barber.name)}</td>
+              <td>${r.count}</td>
+              <td>${fmtMoney(r.svcRev)}</td>
+              <td>${fmtMoney(r.prodRev)}</td>
+              <td>${fmtMoney(r.comm)}</td>
+              <td>${fmtMoney(r.tips)}</td>
+              <td><strong>${fmtMoney(r.totalPay)}</strong></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      `;
+      window.print();
+    }
+
+    function openMobileMoreMenu() {
+      const low = getLowStockCount();
+      openModal("Menú de Hugo's", `
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <button class="btn btn-outline-gold" onclick="closeModal(); navigate('comisiones')">💈 Barberos y Comisiones</button>
+          <button class="btn btn-outline-gold" onclick="closeModal(); navigate('catalogo')">📋 Catálogo</button>
+          <button class="btn btn-dark" onclick="closeModal(); navigate('inventario')">📦 Inventario ${low > 0 ? '(' + low + ')' : ''}</button>
+          <button class="btn btn-dark" onclick="closeModal(); navigate('ajustes')">⚙️ Respaldo y Ajustes</button>
+          <button class="btn btn-dark" onclick="closeModal(); exportJSON()">⬇️ Respaldo JSON</button>
+          <button class="btn btn-dark" onclick="closeModal(); lockScreen()">🔒 Pantalla de Inicio</button>
+        </div>
+      `);
+    }
+
+    /* ==========================================================================
+       MODAL GENÉRICO E INICIALIZACIÓN
+       ========================================================================== */
+    function openModal(title, bodyHtml, wide = false) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      document.getElementById('modal-box').classList.toggle('wide', wide);
+      document.getElementById('modal-backdrop').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.remove('open');
+    }
+
+    // Arranque
+    applyBranding();
+    refreshGlobalIndicators();
+    initSplash();
+    renderPOS();
+  </script>
+</body>
+</html>
